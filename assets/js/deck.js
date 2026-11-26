@@ -22,6 +22,71 @@
     const searchModal = document.getElementById('deckSearchModal');
     const searchInput = document.getElementById('deckSearchInput');
     const searchResults = document.getElementById('deckSearchResults');
+    const deckMapModal = document.getElementById('deckMapModal');
+
+    let deckMap = null;
+    let deckHybrid = null;
+    let deckStreet = null;
+    let deckCadastre = null;
+    let deckCadastreOn = true;
+
+    async function openDeckGoogleMap() {
+      if (!deckMapModal) return;
+      deckMapModal.classList.add('open');
+      if (deckMap) {
+        setTimeout(() => deckMap.invalidateSize(), 80);
+        return;
+      }
+      if (!window.L) return;
+      try {
+        const res = await fetch('../data/hub.json');
+        const hub = await res.json();
+        deckMap = L.map('deckLeafletCanvas').setView([23.1458, 120.1058], 16);
+        deckHybrid = L.tileLayer('https://{s}.google.com/vt/lyrs=y&hl=zh-TW&x={x}&y={y}&z={z}', {
+          maxZoom: 20,
+          subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+          attribution: '&copy; Google Satellite Hybrid',
+        }).addTo(deckMap);
+        deckStreet = L.tileLayer('https://{s}.google.com/vt/lyrs=m&hl=zh-TW&x={x}&y={y}&z={z}', {
+          maxZoom: 20,
+          subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+          attribution: '&copy; Google Maps',
+        });
+        deckCadastre = L.tileLayer(
+          'https://wmts.nlsc.gov.tw/wmts/DMAPS/default/GoogleMapsCompatible/{z}/{y}/{x}',
+          { maxZoom: 20, opacity: 0.72, attribution: '&copy; NLSC 地籍圖' }
+        ).addTo(deckMap);
+
+        (hub.geoAudit?.lines || []).forEach((ln) => {
+          L.polyline(ln.coords, { color: ln.color, weight: ln.weight, dashArray: ln.dashArray }).bindTooltip(ln.name, { sticky: true }).addTo(deckMap);
+        });
+
+        (hub.parcels || []).forEach((p) => {
+          if (!p.lat) return;
+          const bg = (p.has_soc1 || p.is_drainage) ? '#DC2626' : p.is_unused ? '#D97706' : '#0284C7';
+          if (p.bbox) {
+            L.rectangle(p.bbox, { color: bg, weight: 2, fillColor: bg, fillOpacity: 0.28 }).addTo(deckMap);
+          }
+          const icon = L.divIcon({
+            className: '',
+            html: `<div class="deck-lot-pin" style="background:${bg}">${p.lot}</div>`,
+            iconSize: [50, 22],
+            iconAnchor: [25, 11],
+          });
+          L.marker([p.lat, p.lng], { icon })
+            .bindPopup(`<div style="padding:10px 12px;font-family:'Noto Sans TC',sans-serif;font-size:12px;">
+              <div style="font-weight:900;color:#051C2C;font-size:13.5px;">下山子寮段 ${p.lot}（${p.area_m2.toLocaleString()} m²）</div>
+              <div style="margin:4px 0;">現況：<strong>${p.nlsc_use}</strong> ｜ 議題：<strong style="color:#DC2626">${p.issues}</strong></div>
+              <div style="color:#475569;margin-bottom:6px;">${p.warning}</div>
+              <a href="https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lng.toFixed(6)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#051C2C;color:#38BDF8;padding:4px 8px;border-radius:5px;text-decoration:none;font-weight:800;font-size:11px;">📍 於 Google 地圖開啟導航 ↗</a>
+            </div>`)
+            .addTo(deckMap);
+        });
+        setTimeout(() => deckMap.invalidateSize(), 100);
+      } catch (err) {
+        console.error('載入簡報地圖資料失敗:', err);
+      }
+    }
 
     function fitViewport() {
       if (!viewport || !stageWrap) return;
@@ -182,6 +247,25 @@
       buildOverview();
       ovModal.classList.add('open');
     });
+    document.getElementById('btnDeckMap')?.addEventListener('click', openDeckGoogleMap);
+    document.querySelectorAll('[data-open-deck-map]').forEach((b) => b.addEventListener('click', openDeckGoogleMap));
+    document.getElementById('deckMapBtnHybrid')?.addEventListener('click', () => {
+      if (!deckMap) return;
+      deckMap.removeLayer(deckStreet);
+      deckHybrid.addTo(deckMap);
+    });
+    document.getElementById('deckMapBtnStreet')?.addEventListener('click', () => {
+      if (!deckMap) return;
+      deckMap.removeLayer(deckHybrid);
+      deckStreet.addTo(deckMap);
+    });
+    document.getElementById('deckMapBtnCadastre')?.addEventListener('click', (e) => {
+      if (!deckMap || !deckCadastre) return;
+      deckCadastreOn = !deckCadastreOn;
+      if (deckCadastreOn) deckCadastre.addTo(deckMap);
+      else deckMap.removeLayer(deckCadastre);
+      e.currentTarget.textContent = `📐 地籍紅線：${deckCadastreOn ? '開' : '關'}`;
+    });
     document.getElementById('btnSearch')?.addEventListener('click', () => {
       searchModal.classList.add('open');
       searchInput.focus();
@@ -196,7 +280,7 @@
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
       btn.addEventListener('click', () => btn.closest('.modal-backdrop').classList.remove('open'));
     });
-    [ovModal, searchModal].forEach((m) => {
+    [ovModal, searchModal, deckMapModal].forEach((m) => {
       m?.addEventListener('click', (e) => {
         if (e.target === m) m.classList.remove('open');
       });
@@ -220,6 +304,8 @@
       } else if (e.key === 'g' || e.key === 'G') {
         buildOverview();
         ovModal.classList.toggle('open');
+      } else if (e.key === 'm' || e.key === 'M') {
+        openDeckGoogleMap();
       } else if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
         e.preventDefault();
         searchModal.classList.add('open');
@@ -228,6 +314,7 @@
       } else if (e.key === 'Escape') {
         ovModal.classList.remove('open');
         searchModal.classList.remove('open');
+        deckMapModal?.classList.remove('open');
       } else if (e.key === 't' || e.key === 'T') {
         toggleTimer();
       } else if (e.key === 'Home') {

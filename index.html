@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
@@ -112,6 +114,7 @@
         <nav class="hidden xl:flex items-center gap-5 text-xs font-bold text-slate-300">
           <a href="#meetings-section" class="hover:text-electric transition">各次會議簡報</a>
           <a href="#tracker-section" class="hover:text-electric transition">決策閘門與行動追蹤</a>
+          <a href="#map-section" class="text-emerald-300 hover:text-white font-extrabold transition">🗺️ Google 地圖標示</a>
           <a href="#simulator-section" class="hover:text-electric transition">10–20MW 縮容模擬</a>
           <a href="#land-section" class="hover:text-electric transition">18 筆土地實查</a>
           <a href="decks/m01-leadsun-qigu-dd.html" class="text-sky-300 hover:text-white font-extrabold transition">▶ M01 簡報</a>
@@ -154,10 +157,13 @@
                 <span>▶ 開啟 M01 麥肯錫 10 分鐘完整簡報（16 頁・13 張重繪 SVG）</span>
               </a>
               <a href="#tracker-section" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-extrabold text-sm transition">
-                <span>✓ 進入四道閘門與 P0–P2 15 項行動追蹤</span>
+                <span>✓ 四道閘門與 15 項行動追蹤</span>
+              </a>
+              <a href="#map-section" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-extrabold text-sm transition">
+                <span>🗺️ Google 地圖 18 筆地號標示</span>
               </a>
               <a href="#simulator-section" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition">
-                <span>📊 10–20MW 縮容財務試算器</span>
+                <span>📊 10–20MW 縮容試算</span>
               </a>
             </div>
           </div>
@@ -638,13 +644,93 @@
         </div>
       </section>
 
-      <!-- 5. 18 LAND PARCELS NLSC/SFEA INTERACTIVE EXPLORER -->
+      <!-- 5. GOOGLE MAPS SPATIAL AUDIT & 18 PARCELS MARKING HUB -->
+      <section id="map-section" class="space-y-4">
+        <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-royal">GOOGLE MAPS SPATIAL AUDIT ✕ NLSC CADASTRAL OVERLAY</span>
+            <h2 class="text-2xl font-black text-navy mt-0.5">Google 地圖空間稽核圖台（18 筆地號標示 ✕ 六成排水退縮 ✕ 離海 3.8km 實測）</h2>
+            <p class="text-sm text-slate-600 mt-1">套疊 Google 衛星混合底圖、內政部 NLSC 地籍界線與 18 筆地號官方 WGS84 座標，精準標示「5 筆社1聚落緩衝」、「6 筆未使用地」、「76-12 六成排水退縮」與「星崴 3.5km 外線路徑」，並支援切換 Google 原生嵌入地圖與一鍵開啟導航／街景</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnGmapHybrid" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-navy text-white shadow-sm">🛰️ Google 衛星混合標示</button>
+            <button id="btnGmapStreets" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">🗺️ Google 街道標示</button>
+            <button id="btnGmapNative" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">🌐 Google 原生嵌入視窗</button>
+            <button id="btnToggleNlscCadastre" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-sky-50 border border-sky-300 text-royal hover:bg-sky-100">📐 地籍紅線疊圖：開</button>
+            <a id="btnOpenGoogleMapsExt" href="https://www.google.com/maps/search/?api=1&query=23.14557,120.10580" target="_blank" rel="noopener noreferrer"
+              class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+              📍 開啟 Google 地圖導航 ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Layer & Scope Filter Pills -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-1.5" id="gmapFilterBar">
+            <button data-gf="all" class="gf-btn px-3 py-1 rounded-full text-xs font-extrabold bg-navy text-white">全部標示 (18筆+6介面)</button>
+            <button data-gf="soc1" class="gf-btn px-3 py-1 rounded-full text-xs font-bold bg-red-50 border border-red-200 text-red-700 hover:bg-red-100">🔴 涉社1聚落緩衝 (5筆)</button>
+            <button data-gf="unused" class="gf-btn px-3 py-1 rounded-full text-xs font-bold bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100">🟠 未使用地風險 (6筆)</button>
+            <button data-gf="normal" class="gf-btn px-3 py-1 rounded-full text-xs font-bold bg-sky-50 border border-sky-200 text-royal hover:bg-sky-100">🔵 養殖/蓄水池主力區</button>
+            <button data-gf="landmarks" class="gf-btn px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100">📏 離海3.8km＆星崴介面</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnZoomSite" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-extrabold text-navy">🎯 聚焦 18 筆基地</button>
+            <button id="btnZoomSea" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-extrabold text-emerald-800">🌊 檢視離海 3.8km 剖面</button>
+            <button id="btnZoomStarwei" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-extrabold text-amber-800">⚡ 檢視星崴 3.5km 外線</button>
+          </div>
+        </div>
+
+        <!-- Map Split Container -->
+        <div class="grid lg:grid-cols-12 gap-0 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Left Sidebar: 18 Parcels + Landmarks Quick Selector -->
+          <div class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col h-[560px]">
+            <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <span id="gmapSidebarTitle" class="text-xs font-black text-navy">下山子寮段地號與周邊介面清單</span>
+              <span class="text-[11px] text-slate-500">點擊飛越定位</span>
+            </div>
+            <div id="gmapSidebarList" class="divide-y divide-slate-100 overflow-y-auto scrollbar-thin flex-1"></div>
+            <div class="p-3 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-600 space-y-1">
+              <div class="font-extrabold text-navy">Google 地圖空間標示圖例：</div>
+              <div class="flex flex-wrap gap-x-3 gap-y-1">
+                <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-red-600 mr-1 align-middle"></span>社1／六成排水退縮</span>
+                <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 mr-1 align-middle"></span>未使用地(27.8%)</span>
+                <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-600 mr-1 align-middle"></span>養殖／蓄水池</span>
+                <span><span class="inline-block w-3 h-1 bg-emerald-500 mr-1 align-middle"></span>離海3.8km實測線</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Canvas: Interactive Google Tiles Map OR Native Google Maps Embed -->
+          <div class="lg:col-span-8 relative h-[480px] lg:h-[560px]">
+            <div id="leadsunGoogleMap" class="w-full h-full z-10"></div>
+
+            <!-- Native Google Maps Embed Mode -->
+            <div id="googleNativeEmbedWrap" class="hidden w-full h-full flex flex-col bg-slate-900">
+              <div class="px-4 py-2 bg-navy text-white text-xs flex flex-wrap items-center justify-between gap-2 border-b border-white/10">
+                <div>
+                  <span class="text-sky-300 font-extrabold">🌐 Google Maps 官方嵌入模式｜</span>
+                  <span id="nativeFocusLabel" class="font-bold">下山子寮段 76-1 主基地 (23.145165, 120.105165)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a id="nativeStreetViewLink" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=23.145165,120.105165" target="_blank" rel="noopener noreferrer"
+                    class="px-2.5 py-1 rounded bg-amber-500 text-navy font-extrabold text-[11px] hover:bg-amber-400">🛣️ 開啟 Google 街景 ↗</a>
+                  <button id="btnBackToInteractiveMap" class="px-2.5 py-1 rounded bg-sky-500 text-navy font-extrabold text-[11px] hover:bg-sky-400">切回 18 筆標示圖層</button>
+                </div>
+              </div>
+              <iframe id="googleNativeIframe" class="w-full flex-1 border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                src="https://maps.google.com/maps?q=23.145165,120.105165&t=k&z=17&hl=zh-TW&output=embed"></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. 18 LAND PARCELS NLSC/SFEA INTERACTIVE EXPLORER -->
       <section id="land-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div>
             <span class="text-xs font-extrabold uppercase tracking-wider text-royal">OFFICIAL NLSC &amp; SFEA PARCEL AUDIT</span>
             <h2 class="text-2xl font-black text-navy mt-0.5">下山子寮段 18 筆標的土地（15.5110 公頃）逐筆實查清冊</h2>
-            <p class="text-sm text-slate-600 mt-1">100% 一般農業區養殖用地（台61線東側 1.63km、距潟湖 2.5km、距外海 3.8km），支援快速篩選「5 筆社1」與「6 筆未使用地」</p>
+            <p class="text-sm text-slate-600 mt-1">100% 一般農業區養殖用地（台61線東側 1.63km、距潟湖 2.5km、距外海 3.8km），點擊「定位」即可於上方 Google 地圖放大檢視</p>
           </div>
           <div class="flex flex-wrap gap-1.5" id="parcelFilters">
             <button data-pf="all" class="pf-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-navy text-white">全部地號 (18筆)</button>
@@ -663,11 +749,11 @@
                 <th class="p-2.5">#</th>
                 <th class="p-2.5">地號</th>
                 <th class="p-2.5 text-right">面積 (m²)</th>
-                <th class="p-2.5">使用分區／編定</th>
                 <th class="p-2.5">國土利用現況 (2024/10)</th>
                 <th class="p-2.5">SFEA 區位</th>
                 <th class="p-2.5">敏感代碼</th>
                 <th class="p-2.5">無法施作／退縮／權屬稽核警示</th>
+                <th class="p-2.5 text-center">Google 地圖</th>
               </tr>
             </thead>
             <tbody id="parcelsTbody" class="divide-y divide-slate-100"></tbody>

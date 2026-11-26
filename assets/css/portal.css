@@ -34,3 +34,47 @@ mark {
 input[type="range"] {
   accent-color: #051C2C;
 }
+
+/* Google Maps Spatial Audit Pins & Popups */
+.gmap-lot-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 3px 10px rgba(5, 28, 44, 0.55);
+  white-space: nowrap;
+  transition: transform 0.15s ease;
+}
+.gmap-lot-pin:hover {
+  transform: scale(1.16);
+  z-index: 999 !important;
+}
+.gmap-lm-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #FFFFFF;
+  border: 2px solid #FDE047;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 12px !important;
+  padding: 0 !important;
+  overflow: hidden;
+  box-shadow: 0 14px 32px rgba(5, 28, 44, 0.38) !important;
+}
+.leaflet-popup-content {
+  margin: 0 !important;
+  width: 315px !important;
+}
+

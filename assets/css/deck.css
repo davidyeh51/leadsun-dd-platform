@@ -333,6 +333,22 @@ html, body {
 .search-hit:hover { border-color: #00A9F4; background: #F0F9FF; }
 mark { background: #FDE68A; color: #051C2C; padding: 0 2px; border-radius: 2px; font-weight: 800; }
 
+.deck-lot-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 3px 10px rgba(5,28,44,0.6);
+  white-space: nowrap;
+}
+.leaflet-popup-content-wrapper { border-radius: 10px !important; padding: 0 !important; overflow: hidden; }
+.leaflet-popup-content { margin: 0 !important; width: 295px !important; }
+
 /* Print Styles */
 @media print {
   @page { size: 1280px 720px landscape; margin: 0; }

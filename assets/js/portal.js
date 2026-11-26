@@ -13,6 +13,18 @@
   let notesList = [];
   let activeStageFilter = 'all';
 
+  // Google Maps Spatial Audit state
+  let gmap = null;
+  let gHybridLayer = null;
+  let gStreetLayer = null;
+  let nlscCadastreLayer = null;
+  let cadastreOn = true;
+  let mapOverlayGroup = null;
+  let mapLineGroup = null;
+  let lotMarkers = {};
+  let lmMarkers = {};
+  let activeMapFilter = 'all';
+
   // ==================== BOOT AFTER 60-DAY KEY UNLOCK ====================
   async function startPortal() {
     try {
@@ -30,6 +42,7 @@
     meetingsList = [...(hubData.meetings || [])];
     renderKPIs();
     renderQuickSlides();
+    initGoogleAuditMap();
     renderParcels('all');
     runSimulator();
 
@@ -256,6 +269,7 @@
     const badgeStyle = {
       slide: 'bg-sky-100 text-royal',
       parcel: 'bg-emerald-100 text-emerald-800',
+      map: 'bg-emerald-100 text-emerald-800',
       action: 'bg-amber-100 text-amber-900',
       note: 'bg-purple-100 text-purple-900',
       meeting: 'bg-slate-200 text-navy',
@@ -267,8 +281,8 @@
         const label =
           h.type === 'slide'
             ? `📑 ${esc(h.meetingId)} 第 ${h.slideNo} 頁`
-            : h.type === 'parcel'
-            ? `🗺️ 地號實查`
+            : h.type === 'map' || h.type === 'parcel'
+            ? `🗺️ Google 地圖定位`
             : h.type === 'action'
             ? `✅ ${esc(h.meetingId)} 行動方案`
             : h.type === 'note'
@@ -290,7 +304,11 @@
       card.addEventListener('click', () => {
         const url = card.dataset.targetUrl;
         if (onChosen) onChosen();
-        if (url.startsWith('#land-section|')) {
+        if (url.startsWith('#map-section|')) {
+          const target = url.split('|')[1];
+          document.getElementById('map-section')?.scrollIntoView({ behavior: 'smooth' });
+          setTimeout(() => focusGoogleMapTarget(target), 300);
+        } else if (url.startsWith('#land-section|')) {
           const lot = url.split('|')[1];
           renderParcels('all');
           document.getElementById('land-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -828,6 +846,256 @@
       .join('');
   }
 
+  // ==================== 5B. GOOGLE MAPS SPATIAL AUDIT ENGINE ====================
+  function lotThemeColor(p) {
+    if (p.is_drainage || p.has_soc1) return { bg: '#DC2626', fill: '#EF4444', tag: '社1／排水退縮' };
+    if (p.is_unused) return { bg: '#D97706', fill: '#F59E0B', tag: '未使用地風險' };
+    return { bg: '#0284C7', fill: '#38BDF8', tag: '養殖／蓄水池' };
+  }
+
+  function updateNativeGoogleEmbed(lat, lng, label, zoom = 17) {
+    const iframe = document.getElementById('googleNativeIframe');
+    const lbl = document.getElementById('nativeFocusLabel');
+    const sv = document.getElementById('nativeStreetViewLink');
+    const ext = document.getElementById('btnOpenGoogleMapsExt');
+    if (iframe && !document.getElementById('googleNativeEmbedWrap')?.classList.contains('hidden')) {
+      iframe.src = `https://maps.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&t=k&z=${zoom}&hl=zh-TW&output=embed`;
+    }
+    if (iframe) {
+      iframe.dataset.pendingSrc = `https://maps.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&t=k&z=${zoom}&hl=zh-TW&output=embed`;
+    }
+    if (lbl) lbl.textContent = `${label} (${lat.toFixed(6)}, ${lng.toFixed(6)})`;
+    if (sv) sv.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat.toFixed(6)},${lng.toFixed(6)}`;
+    if (ext) ext.href = `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}`;
+  }
+
+  function initGoogleAuditMap() {
+    const mapEl = document.getElementById('leadsunGoogleMap');
+    if (!mapEl || !window.L || !hubData?.geoAudit) return;
+
+    gmap = L.map('leadsunGoogleMap', { zoomControl: true }).setView(hubData.geoAudit.center, 16);
+
+    gHybridLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=y&hl=zh-TW&x={x}&y={y}&z={z}', {
+      maxZoom: 20,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+      attribution: 'Map data &copy; Google Satellite Hybrid',
+    });
+
+    gStreetLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=m&hl=zh-TW&x={x}&y={y}&z={z}', {
+      maxZoom: 20,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+      attribution: 'Map data &copy; Google Maps',
+    });
+
+    nlscCadastreLayer = L.tileLayer(
+      'https://wmts.nlsc.gov.tw/wmts/DMAPS/default/GoogleMapsCompatible/{z}/{y}/{x}',
+      {
+        maxZoom: 20,
+        opacity: 0.72,
+        attribution: '地籍圖 &copy; 內政部國土測繪中心 NLSC',
+      }
+    );
+
+    gHybridLayer.addTo(gmap);
+    nlscCadastreLayer.addTo(gmap);
+    mapLineGroup = L.layerGroup().addTo(gmap);
+    mapOverlayGroup = L.layerGroup().addTo(gmap);
+
+    renderGoogleMapLayers('all');
+  }
+
+  function renderGoogleMapLayers(filter = 'all') {
+    if (!gmap || !hubData?.geoAudit) return;
+    activeMapFilter = filter;
+    mapOverlayGroup.clearLayers();
+    mapLineGroup.clearLayers();
+    lotMarkers = {};
+    lmMarkers = {};
+
+    // Draw drainage, coastal proof, and Starwei feeder lines
+    (hubData.geoAudit.lines || []).forEach((ln) => {
+      const poly = L.polyline(ln.coords, {
+        color: ln.color,
+        weight: ln.weight,
+        opacity: 0.92,
+        dashArray: ln.dashArray || undefined,
+      }).bindTooltip(ln.name, { sticky: true });
+      poly.addTo(mapLineGroup);
+    });
+
+    const showParcels = filter !== 'landmarks';
+    const showLandmarks = filter === 'all' || filter === 'landmarks';
+
+    const filteredParcels = showParcels
+      ? hubData.parcels.filter((p) => {
+          if (!p.lat || !p.lng) return false;
+          if (filter === 'soc1') return p.has_soc1 || p.is_drainage;
+          if (filter === 'unused') return p.is_unused;
+          if (filter === 'normal') return !p.has_soc1 && !p.is_unused;
+          return true;
+        })
+      : [];
+
+    filteredParcels.forEach((p) => {
+      const theme = lotThemeColor(p);
+
+      // Draw cadastral bounding box polygon
+      if (p.bbox) {
+        const rect = L.rectangle(p.bbox, {
+          color: theme.bg,
+          weight: p.is_drainage ? 3 : 2,
+          fillColor: theme.fill,
+          fillOpacity: p.lot === '76-1' ? 0.22 : 0.30,
+          dashArray: p.is_drainage ? '6, 4' : undefined,
+        });
+        rect.on('click', () => focusGoogleMapTarget(`LOT:${p.lot}`));
+        rect.addTo(mapOverlayGroup);
+      }
+
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="gmap-lot-pin" style="background:${theme.bg}">${esc(p.lot)}</div>`,
+        iconSize: [52, 22],
+        iconAnchor: [26, 11],
+        popupAnchor: [0, -12],
+      });
+
+      const gNavUrl = `https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lng.toFixed(6)}`;
+      const gSvUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p.lat.toFixed(6)},${p.lng.toFixed(6)}`;
+
+      const popupHtml = `
+        <div style="font-family:'Noto Sans TC',sans-serif;">
+          <div style="background:${theme.bg};color:#fff;padding:10px 12px;">
+            <div style="font-size:10px;font-weight:800;opacity:0.92;">台南市七股區下山子寮段 · 序號 #${esc(p.seq)}</div>
+            <div style="font-size:14px;font-weight:900;margin-top:2px;">${esc(p.lot)} 地號（${p.area_m2.toLocaleString()} m²）</div>
+          </div>
+          <div style="padding:10px 12px;font-size:11.5px;color:#1E293B;line-height:1.5;background:#fff;">
+            <div><strong>使用分區：</strong>${esc(p.zone)}</div>
+            <div><strong>國土現況：</strong>${esc(p.nlsc_use)}</div>
+            <div><strong>SFEA 檢核：</strong>${esc(p.sfea)}｜<span style="color:#B91C1C;font-weight:700;">${esc(p.issues)}</span></div>
+            <div style="margin:7px 0;padding:6px 8px;background:#FEF2F2;border-left:3px solid #DC2626;border-radius:0 4px 4px 0;color:#7F1D1D;font-size:11px;">
+              <strong>盡調警示：</strong>${esc(p.warning)}
+            </div>
+            <div style="font-size:10px;color:#64748B;margin-bottom:7px;font-family:monospace;">WGS84：${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}</div>
+            <div style="display:flex;gap:6px;">
+              <a href="${gNavUrl}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:#051C2C;color:#38BDF8;padding:5px 6px;border-radius:6px;text-decoration:none;font-weight:800;font-size:11px;">📍 Google地圖導航</a>
+              <a href="${gSvUrl}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:#059669;color:#fff;padding:5px 6px;border-radius:6px;text-decoration:none;font-weight:800;font-size:11px;">🛣️ Google街景</a>
+            </div>
+          </div>
+        </div>`;
+
+      const m = L.marker([p.lat, p.lng], { icon }).bindPopup(popupHtml);
+      m.addTo(mapOverlayGroup);
+      lotMarkers[p.lot] = { marker: m, data: p };
+    });
+
+    const landmarks = showLandmarks ? hubData.geoAudit.landmarks || [] : [];
+    const lmBg = { site: '#051C2C', risk: '#991B1B', proof: '#047857', grid: '#B45309' };
+
+    landmarks.forEach((lm) => {
+      if (lm.id === 'LM_SITE_HUB' && filter === 'all') return; // 76-1 pin already marks center
+      const bg = lmBg[lm.category] || '#051C2C';
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="gmap-lm-pin" style="background:${bg}">★ ${esc(lm.code)}</div>`,
+        iconSize: [74, 24],
+        iconAnchor: [37, 12],
+        popupAnchor: [0, -12],
+      });
+      const gNavUrl = `https://www.google.com/maps/search/?api=1&query=${lm.lat.toFixed(6)},${lm.lng.toFixed(6)}`;
+      const popupHtml = `
+        <div style="font-family:'Noto Sans TC',sans-serif;">
+          <div style="background:${bg};color:#fff;padding:10px 12px;">
+            <div style="font-size:10px;font-weight:800;color:#FDE047;">${esc(lm.badge)}</div>
+            <div style="font-size:13px;font-weight:900;margin-top:2px;">${esc(lm.name)}</div>
+          </div>
+          <div style="padding:10px 12px;font-size:11.5px;color:#1E293B;line-height:1.5;background:#fff;">
+            <p style="margin:0 0 8px;">${esc(lm.desc)}</p>
+            <div style="display:flex;gap:6px;">
+              <a href="${gNavUrl}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:#059669;color:#fff;padding:5px 8px;border-radius:6px;text-decoration:none;font-weight:800;font-size:11px;">📍 Google地圖開啟</a>
+              <a href="decks/m01-leadsun-qigu-dd.html#slide-${lm.slide}" style="flex:1;text-align:center;background:#051C2C;color:#38BDF8;padding:5px 8px;border-radius:6px;text-decoration:none;font-weight:800;font-size:11px;">詳見簡報第 ${lm.slide} 頁</a>
+            </div>
+          </div>
+        </div>`;
+      const m = L.marker([lm.lat, lm.lng], { icon }).bindPopup(popupHtml);
+      m.addTo(mapOverlayGroup);
+      lmMarkers[lm.id] = { marker: m, data: lm };
+    });
+
+    renderGoogleMapSidebar(filteredParcels, landmarks);
+  }
+
+  function renderGoogleMapSidebar(parcels, landmarks) {
+    const listEl = document.getElementById('gmapSidebarList');
+    const titleEl = document.getElementById('gmapSidebarTitle');
+    if (!listEl) return;
+    if (titleEl) {
+      titleEl.textContent = `Google 地圖標示清單（地號 ${parcels.length} 筆 ＋ 周邊介面 ${landmarks.length} 處）`;
+    }
+
+    const lmHtml = landmarks
+      .map(
+        (lm) => `
+      <button type="button" data-gmap-target="LM:${esc(lm.id)}" class="w-full text-left p-3 hover:bg-emerald-50/70 transition flex items-start gap-2.5 bg-slate-50/60">
+        <span class="shrink-0 px-2 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-black mt-0.5">${esc(lm.code)}</span>
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-extrabold text-navy leading-snug">${esc(lm.name)}</div>
+          <div class="text-[11px] text-emerald-800 font-bold mt-0.5">${esc(lm.badge)}</div>
+        </div>
+      </button>`
+      )
+      .join('');
+
+    const lotHtml = parcels
+      .map((p) => {
+        const theme = lotThemeColor(p);
+        return `
+        <button type="button" data-gmap-target="LOT:${esc(p.lot)}" class="w-full text-left p-3 hover:bg-sky-50/80 transition flex items-start gap-2.5">
+          <span class="shrink-0 px-2 py-0.5 rounded-full text-white text-[10.5px] font-black mt-0.5 font-mono" style="background:${theme.bg}">${esc(p.lot)}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold text-navy">下山子寮段 ${esc(p.lot)}</span>
+              <span class="text-[11px] font-mono font-bold text-slate-500">${p.area_m2.toLocaleString()} m²</span>
+            </div>
+            <div class="text-[11px] text-slate-600 truncate mt-0.5">${esc(p.nlsc_use)} · ${esc(p.issues)}</div>
+          </div>
+        </button>`;
+      })
+      .join('');
+
+    listEl.innerHTML = lmHtml + lotHtml;
+    listEl.querySelectorAll('[data-gmap-target]').forEach((btn) => {
+      btn.addEventListener('click', () => focusGoogleMapTarget(btn.dataset.gmapTarget));
+    });
+  }
+
+  function focusGoogleMapTarget(targetSpec) {
+    if (!gmap || !hubData) return;
+    if (activeMapFilter !== 'all') {
+      renderGoogleMapLayers('all');
+    }
+
+    if (targetSpec.startsWith('LOT:')) {
+      const lot = targetSpec.slice(4);
+      const p = hubData.parcels.find((x) => x.lot === lot);
+      if (!p || !p.lat) return;
+      updateNativeGoogleEmbed(p.lat, p.lng, `下山子寮段 ${p.lot} 地號 (${p.area_m2.toLocaleString()} m²)`, 18);
+      gmap.flyTo([p.lat, p.lng], 18, { duration: 0.65 });
+      setTimeout(() => lotMarkers[lot]?.marker?.openPopup(), 450);
+    } else if (targetSpec.startsWith('LM:')) {
+      const id = targetSpec.slice(3);
+      const lm = (hubData.geoAudit?.landmarks || []).find((x) => x.id === id);
+      if (!lm) return;
+      const z = id === 'LM_SITE_HUB' || id === 'LM_DRAINAGE' ? 17 : 14;
+      updateNativeGoogleEmbed(lm.lat, lm.lng, lm.name, z);
+      gmap.flyTo([lm.lat, lm.lng], z, { duration: 0.7 });
+      setTimeout(() => {
+        if (id === 'LM_SITE_HUB') lotMarkers['76-1']?.marker?.openPopup();
+        else lmMarkers[id]?.marker?.openPopup();
+      }, 500);
+    }
+  }
+
   // ==================== 6. 18 LAND PARCELS EXPLORER ====================
   function renderParcels(filterMode = 'all') {
     const tbody = document.getElementById('parcelsTbody');
@@ -849,18 +1117,29 @@
     tbody.innerHTML = list
       .map((p) => {
         const rowBg = p.status === 'danger' ? 'bg-red-50/50' : p.status === 'warning' ? 'bg-amber-50/40' : 'bg-white';
+        const navHref = p.lat ? `https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lng.toFixed(6)}` : '#map-section';
         return `<tr data-lot-row="${esc(p.lot)}" class="${rowBg} hover:bg-sky-50/60 transition">
           <td class="p-2.5 font-mono text-slate-500">${esc(p.seq)}</td>
           <td class="p-2.5 font-mono font-black text-navy">${esc(p.lot)}</td>
           <td class="p-2.5 text-right font-mono font-bold">${p.area_m2.toLocaleString()}</td>
-          <td class="p-2.5 text-slate-600">${esc(p.zone)}</td>
           <td class="p-2.5 font-bold ${p.nlsc_use.includes('未使用地') ? 'text-amber-800' : 'text-slate-700'}">${esc(p.nlsc_use)}</td>
           <td class="p-2.5 text-slate-700">${esc(p.sfea)}</td>
           <td class="p-2.5 font-bold ${p.issues.includes('社1') ? 'text-red-700' : 'text-royal'}">${esc(p.issues)}</td>
           <td class="p-2.5 font-medium text-slate-800">${esc(p.warning)}</td>
+          <td class="p-2.5 text-center whitespace-nowrap space-x-1">
+            <button type="button" data-jump-lot="${esc(p.lot)}" class="px-2 py-1 rounded bg-navy hover:bg-royal text-sky-300 font-extrabold text-[11px]">🎯 圖台定位</button>
+            <a href="${navHref}" target="_blank" rel="noopener noreferrer" class="inline-block px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">📍 Google ↗</a>
+          </td>
         </tr>`;
       })
       .join('');
+
+    tbody.querySelectorAll('[data-jump-lot]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('map-section')?.scrollIntoView({ behavior: 'smooth' });
+        setTimeout(() => focusGoogleMapTarget(`LOT:${btn.dataset.jumpLot}`), 280);
+      });
+    });
   }
 
   // ==================== EVENT BINDINGS ====================
@@ -1133,6 +1412,79 @@
         btn.className = 'pf-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-navy text-white';
         renderParcels(btn.dataset.pf);
       });
+    });
+
+    // Google Maps controls
+    const setGmapBtnMode = (mode) => {
+      const bHyb = document.getElementById('btnGmapHybrid');
+      const bStr = document.getElementById('btnGmapStreets');
+      const bNat = document.getElementById('btnGmapNative');
+      const leafEl = document.getElementById('leadsunGoogleMap');
+      const natWrap = document.getElementById('googleNativeEmbedWrap');
+      const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-navy text-white shadow-sm';
+      const idleCls = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100';
+      if (bHyb) bHyb.className = mode === 'hybrid' ? activeCls : idleCls;
+      if (bStr) bStr.className = mode === 'streets' ? activeCls : idleCls;
+      if (bNat) bNat.className = mode === 'native' ? activeCls : idleCls;
+
+      if (mode === 'native') {
+        leafEl?.classList.add('hidden');
+        natWrap?.classList.remove('hidden');
+        const ifr = document.getElementById('googleNativeIframe');
+        if (ifr && ifr.dataset.pendingSrc && ifr.src !== ifr.dataset.pendingSrc) {
+          ifr.src = ifr.dataset.pendingSrc;
+        }
+      } else {
+        natWrap?.classList.add('hidden');
+        leafEl?.classList.remove('hidden');
+        if (gmap) {
+          if (mode === 'hybrid') {
+            gmap.removeLayer(gStreetLayer);
+            gHybridLayer.addTo(gmap);
+          } else {
+            gmap.removeLayer(gHybridLayer);
+            gStreetLayer.addTo(gmap);
+          }
+          setTimeout(() => gmap.invalidateSize(), 60);
+        }
+      }
+    };
+
+    document.getElementById('btnGmapHybrid')?.addEventListener('click', () => setGmapBtnMode('hybrid'));
+    document.getElementById('btnGmapStreets')?.addEventListener('click', () => setGmapBtnMode('streets'));
+    document.getElementById('btnGmapNative')?.addEventListener('click', () => setGmapBtnMode('native'));
+    document.getElementById('btnBackToInteractiveMap')?.addEventListener('click', () => setGmapBtnMode('hybrid'));
+
+    document.getElementById('btnToggleNlscCadastre')?.addEventListener('click', (e) => {
+      if (!gmap || !nlscCadastreLayer) return;
+      cadastreOn = !cadastreOn;
+      if (cadastreOn) nlscCadastreLayer.addTo(gmap);
+      else gmap.removeLayer(nlscCadastreLayer);
+      e.currentTarget.textContent = `📐 地籍紅線疊圖：${cadastreOn ? '開' : '關'}`;
+    });
+
+    document.querySelectorAll('.gf-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.gf-btn').forEach((b) => {
+          b.className = 'gf-btn px-3 py-1 rounded-full text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100';
+        });
+        btn.className = 'gf-btn px-3 py-1 rounded-full text-xs font-extrabold bg-navy text-white';
+        setGmapBtnMode('hybrid');
+        renderGoogleMapLayers(btn.dataset.gf);
+      });
+    });
+
+    document.getElementById('btnZoomSite')?.addEventListener('click', () => {
+      setGmapBtnMode('hybrid');
+      gmap?.flyTo([23.1458, 120.1058], 16, { duration: 0.65 });
+    });
+    document.getElementById('btnZoomSea')?.addEventListener('click', () => {
+      setGmapBtnMode('hybrid');
+      gmap?.flyTo([23.1455, 120.0865], 14, { duration: 0.7 });
+    });
+    document.getElementById('btnZoomStarwei')?.addEventListener('click', () => {
+      setGmapBtnMode('hybrid');
+      gmap?.flyTo([23.1595, 120.1058], 14, { duration: 0.7 });
     });
   }
 

@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="../assets/css/deck.css">
 </head>
@@ -56,6 +58,7 @@
         <span id="slideCounter" class="text-xs font-extrabold px-2 font-mono text-sky-300">01 / 16</span>
         <button id="btnNext" class="deck-btn" title="下一頁 (→)">▶</button>
         <button id="btnOverview" class="deck-btn" title="16頁總覽 (G)">☷ 總覽</button>
+        <button id="btnDeckMap" class="deck-btn" style="border-color:rgba(16,185,129,0.5);color:#6EE7B7;" title="開啟 Google 衛星 18 筆地號實查地圖 (M)">🗺️ Google地圖</button>
         <button id="btnSearch" class="deck-btn" title="簡報內搜尋 (Ctrl+K)">🔍 檢索</button>
         <button id="btnNotes" class="deck-btn" title="三段式講稿 (N)">🎙 講稿</button>
         <button id="btnPrint" class="deck-btn hidden sm:inline-flex" title="列印 / 匯出 PDF">🖨 PDF</button>
@@ -508,6 +511,7 @@
                 <div class="slide-meta-row">
                   <span class="slide-kicker">PART 1.3A ｜ 重繪合約附件 1 全區 PV 配置圖（SES-S-1 V5）✕ NLSC／SFEA 空間風險疊合圖</span>
                   <div class="slide-badges">
+                    <button type="button" data-open-deck-map class="px-2.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer shadow-sm">🛰️ 開啟 Google 衛星 18 筆地號互動地圖</button>
                     <span class="arch-badge">版型 1：一對一論法</span>
                     <span class="pace-badge">⏱ 45 秒</span>
                   </div>
@@ -757,6 +761,7 @@
                 <div class="slide-meta-row">
                   <span class="slide-kicker">PART 2.1 ｜ 重繪合約附件 3 報價單 V6（PDF p.102–103）成本結構與範疇黑洞稽核</span>
                   <div class="slide-badges">
+                    <button type="button" data-open-deck-map class="px-2.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer shadow-sm">🛰️ 開啟 Google 衛星 18 筆地號互動地圖</button>
                     <span class="arch-badge">版型 1：一對一論法</span>
                     <span class="pace-badge">⏱ 45 秒</span>
                   </div>
@@ -1812,6 +1817,26 @@
         <button data-close-modal class="px-2.5 py-1 rounded bg-slate-100 text-xs font-bold text-slate-600">ESC</button>
       </div>
       <div id="deckSearchResults" class="max-h-[60vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== IN-DECK GOOGLE MAPS MODAL ==================== -->
+  <div id="deckMapModal" class="modal-backdrop">
+    <div class="bg-white w-full max-w-6xl rounded-2xl overflow-hidden shadow-2xl border border-slate-200 flex flex-col" style="height:82vh;">
+      <div class="bg-[#051C2C] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-black text-sky-300">🗺️ 台南七股麗升 20MW 案場 — Google 衛星混合底圖 ✕ NLSC 18 筆地號實查標示</h3>
+          <p class="text-[11px] text-slate-300">紅框：涉社1聚落緩衝(5筆)及76-12六成排水退縮 ｜ 橘框：未使用地(6筆) ｜ 藍框：養殖/蓄水池 ｜ 綠線：離海 2.55km/3.80km 實測證據</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="deckMapBtnHybrid" class="px-2.5 py-1 rounded bg-sky-500 text-[#051C2C] text-xs font-extrabold">🛰️ Google 衛星</button>
+          <button id="deckMapBtnStreet" class="px-2.5 py-1 rounded bg-white/10 text-white text-xs font-bold">🗺️ Google 街道</button>
+          <button id="deckMapBtnCadastre" class="px-2.5 py-1 rounded bg-amber-500/25 border border-amber-400/50 text-amber-200 text-xs font-bold">📐 地籍紅線：開</button>
+          <a href="https://www.google.com/maps/search/?api=1&query=23.145165,120.105165" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-xs font-extrabold">📍 Google導航 ↗</a>
+          <button data-close-modal class="px-2.5 py-1 rounded bg-white/15 hover:bg-white/25 text-xs font-extrabold text-white">關閉 ESC</button>
+        </div>
+      </div>
+      <div id="deckLeafletCanvas" class="w-full flex-1"></div>
     </div>
   </div>
 
