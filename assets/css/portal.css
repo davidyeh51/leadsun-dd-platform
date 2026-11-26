@@ -1,0 +1,36 @@
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #F8FAFC;
+  color: #0F172A;
+}
+
+mark {
+  background: #FDE68A;
+  color: #051C2C;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-weight: 800;
+}
+
+.scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+
+.ls-toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 9999;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 12px 28px rgba(5, 28, 44, 0.35);
+  transition: opacity 0.2s ease;
+}
+.ls-toast--ok { background: #051C2C; color: #38BDF8; border: 1px solid rgba(56, 189, 248, 0.45); }
+.ls-toast--err { background: #7F1D1D; color: #FEE2E2; border: 1px solid #F87171; }
+
+input[type="range"] {
+  accent-color: #051C2C;
+}

@@ -1,0 +1,345 @@
+:root {
+  --navy: #051C2C;
+  --royal: #1E3A8A;
+  --electric: #00A9F4;
+  --amber: #D97706;
+  --crimson: #DC2626;
+  --emerald: #059669;
+  --paper: #F8FAFC;
+  --ink: #0F172A;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #04131F;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.ls-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}
+.ls-toast--ok { background: #051C2C; color: #38BDF8; border: 1px solid rgba(56,189,248,0.4); }
+.ls-toast--err { background: #7F1D1D; color: #FEE2E2; border: 1px solid #F87171; }
+
+/* Deck Top Chrome */
+.deck-topbar {
+  height: 52px;
+  background: #051C2C;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  color: #F8FAFC;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  gap: 12px;
+  z-index: 30;
+}
+.deck-btn {
+  background: rgba(255,255,255,0.08);
+  color: #E2E8F0;
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 7px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.deck-btn:hover { background: rgba(0,169,244,0.22); border-color: #00A9F4; color: #FFFFFF; }
+.deck-btn.active { background: #00A9F4; color: #051C2C; border-color: #00A9F4; }
+
+.timer-pill {
+  font-variant-numeric: tabular-nums;
+  background: rgba(16,185,129,0.16);
+  color: #6EE7B7;
+  border: 1px solid rgba(16,185,129,0.4);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+}
+.timer-pill.warning { background: rgba(217,119,6,0.25); color: #FCD34D; border-color: #F59E0B; }
+.timer-pill.overtime { background: rgba(220,38,38,0.3); color: #FCA5A5; border-color: #EF4444; }
+
+.progress-track {
+  height: 3px;
+  background: rgba(255,255,255,0.08);
+  width: 100%;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00A9F4, #38BDF8);
+  width: 6.25%;
+  transition: width 0.22s ease;
+}
+
+/* Stage & 1280x720 Scaled Viewport */
+.deck-workspace {
+  display: flex;
+  height: calc(100vh - 55px);
+  width: 100vw;
+  overflow: hidden;
+}
+.stage-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #0B2740 0%, #030E18 100%);
+  position: relative;
+  overflow: hidden;
+}
+.slide-viewport {
+  width: 1280px;
+  height: 720px;
+  background: #FFFFFF;
+  border-radius: 6px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  position: relative;
+  overflow: hidden;
+  transform-origin: center center;
+}
+
+/* Individual Slide */
+.slide {
+  display: none;
+  width: 1280px;
+  height: 720px;
+  padding: 28px 44px 22px;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #FFFFFF;
+  color: #0F172A;
+  position: relative;
+}
+.slide.active { display: flex; }
+
+.slide--cover {
+  background: linear-gradient(135deg, #051C2C 0%, #0A2E4D 58%, #103A63 100%);
+  color: #FFFFFF;
+  padding: 42px 52px 30px;
+}
+
+/* Slide Header (McKinsey Top-Down Action Title) */
+.slide-header {
+  border-bottom: 2px solid #051C2C;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+.slide-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+.slide-kicker {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #1E3A8A;
+  text-transform: uppercase;
+}
+.slide-badges {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.arch-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #EFF6FF;
+  color: #1E3A8A;
+  border: 1px solid #BFDBFE;
+}
+.pace-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #F1F5F9;
+  color: #475569;
+}
+.action-title {
+  margin: 0;
+  font-size: 22.5px;
+  font-weight: 900;
+  line-height: 1.32;
+  color: #051C2C;
+  letter-spacing: -0.01em;
+}
+
+/* Slide Body */
+.slide-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Slide Footer */
+.slide-footer {
+  border-top: 1px solid #E2E8F0;
+  padding-top: 7px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: #64748B;
+}
+
+/* Consulting Tables & Callouts */
+.mc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.mc-table th {
+  background: #051C2C;
+  color: #FFFFFF;
+  text-align: left;
+  padding: 7px 10px;
+  font-weight: 800;
+  font-size: 11.5px;
+}
+.mc-table td {
+  padding: 6.5px 10px;
+  border-bottom: 1px solid #E2E8F0;
+  vertical-align: top;
+  line-height: 1.42;
+}
+.mc-table tr:nth-child(even) td { background: #F8FAFC; }
+
+.so-what-bar {
+  background: #F0F9FF;
+  border-left: 4px solid #00A9F4;
+  padding: 8px 14px;
+  border-radius: 0 6px 6px 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #051C2C;
+}
+.risk-bar {
+  background: #FEF2F2;
+  border-left: 4px solid #DC2626;
+  padding: 8px 14px;
+  border-radius: 0 6px 6px 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #7F1D1D;
+}
+
+/* Speaker Notes Drawer */
+.notes-drawer {
+  width: 0;
+  background: #081E30;
+  border-left: 1px solid rgba(255,255,255,0.12);
+  color: #E2E8F0;
+  overflow-y: auto;
+  transition: width 0.2s ease;
+}
+.notes-drawer.open {
+  width: 350px;
+  padding: 18px;
+}
+.note-block {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.note-block h4 {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  color: #38BDF8;
+  font-weight: 800;
+}
+.note-block p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #F1F5F9;
+}
+
+/* Modals (Overview & Search) */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(4, 19, 31, 0.85);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.modal-backdrop.open { display: flex; }
+
+.ov-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  max-height: 75vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.ov-card {
+  background: #F8FAFC;
+  border: 2px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.ov-card:hover { border-color: #00A9F4; background: #F0F9FF; }
+.ov-card.current { border-color: #051C2C; background: #EFF6FF; box-shadow: 0 0 0 2px #00A9F4; }
+.ov-num { font-size: 10.5px; font-weight: 800; color: #1E3A8A; }
+.ov-title { font-size: 12px; font-weight: 800; color: #051C2C; margin: 5px 0; line-height: 1.38; }
+.ov-meta { font-size: 10.5px; color: #64748B; }
+
+.search-hit {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+  margin-bottom: 8px;
+  cursor: pointer;
+  background: #FFFFFF;
+}
+.search-hit:hover { border-color: #00A9F4; background: #F0F9FF; }
+mark { background: #FDE68A; color: #051C2C; padding: 0 2px; border-radius: 2px; font-weight: 800; }
+
+/* Print Styles */
+@media print {
+  @page { size: 1280px 720px landscape; margin: 0; }
+  html, body { overflow: visible !important; height: auto !important; background: #FFFFFF !important; }
+  .deck-topbar, .progress-track, .notes-drawer, .modal-backdrop, #authGateOverlay, #rotateKeyModal { display: none !important; }
+  #protectedAppRoot { display: block !important; }
+  .deck-workspace, .stage-wrap { display: block !important; height: auto !important; background: none !important; overflow: visible !important; }
+  .slide-viewport { width: 1280px !important; height: auto !important; transform: none !important; box-shadow: none !important; }
+  .slide { display: flex !important; page-break-after: always; break-after: page; }
+}

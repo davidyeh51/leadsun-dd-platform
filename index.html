@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>進金生能源 6692｜複合光伏專案移交盡職調查・決策暨行動方案追蹤平台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Noto Sans TC', 'sans-serif'] },
+          colors: {
+            navy: '#051C2C',
+            royal: '#1E3A8A',
+            electric: '#00A9F4',
+            amber: '#D97706'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/css/portal.css">
+</head>
+<body class="antialiased">
+
+  <!-- ==================== 60-DAY NETWORK ACCESS KEY GATE ==================== -->
+  <div id="authGateOverlay" class="fixed inset-0 z-50 bg-gradient-to-br from-[#03101B] via-[#051C2C] to-[#0B2E4B] text-white flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-[#081F33]/95 border border-sky-400/30 rounded-2xl shadow-2xl p-6 sm:p-8 space-y-5 backdrop-blur">
+      <div class="flex items-center justify-between border-b border-white/10 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-electric to-royal flex items-center justify-center font-black text-white text-sm shadow-lg">
+            6692
+          </div>
+          <div>
+            <div class="text-[11px] font-extrabold text-sky-400 tracking-wider">ACMEPOINT ENERGY SERVICES ｜ 複合光伏事業部</div>
+            <h1 class="text-lg font-black text-white">決策暨行動方案追蹤平台</h1>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold">🔑 60天輪替門禁</span>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 space-y-1.5 leading-relaxed">
+        <div class="font-bold text-white">🔒 跨事業部案件移交盡職調查・機密存取保護（主合約第 30 條）</div>
+        <p>本平台僅供<strong class="text-sky-300">事業部總監及授權接管團隊成員</strong>使用。所有存取金鑰經 Salted SHA-256 雜湊驗證並強制每 <strong>60 天更換一次</strong>，通過驗證後方簽發 Supabase PostgreSQL RLS 通行憑證。</p>
+      </div>
+
+      <div id="gateCheckingHint" class="hidden p-2.5 rounded-lg bg-sky-950 border border-sky-500/40 text-xs text-sky-300 font-bold">
+        ⏳ 正在連線 Supabase 驗證 60 天通行憑證…
+      </div>
+
+      <form id="gateUnlockForm" class="space-y-3.5">
+        <div>
+          <label for="gateAccessKeyInput" class="block text-xs font-extrabold text-slate-200 mb-1.5">請輸入您的 60 天平台存取金鑰（Access Key）</label>
+          <input id="gateAccessKeyInput" type="password" autocomplete="off" required
+            placeholder="例：LSDD-XXXX-XXXX 或 TEAM-XXXX-XXXX"
+            class="w-full px-4 py-3 rounded-xl bg-[#04131F] border-2 border-slate-600 focus:border-electric focus:outline-none text-sm font-mono tracking-wider text-white">
+        </div>
+        <div id="gateErrorMsg" class="hidden p-3 rounded-xl bg-red-950/90 border border-red-500/60 text-xs text-red-200 font-bold leading-relaxed"></div>
+        <button id="gateSubmitBtn" type="submit"
+          class="w-full py-3 rounded-xl bg-electric hover:bg-sky-400 text-navy font-black text-sm shadow-lg shadow-sky-950/50 transition">
+          驗證金鑰並進入平台 →
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <span>預設首發案件：台南七股麗升 20MW 室內漁電統包案 (12400050)</span>
+        <span>純前端公開金鑰 ✕ Edge Function ✕ RLS</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PROTECTED APPLICATION ROOT ==================== -->
+  <div id="protectedAppRoot" class="hidden">
+
+    <!-- 60-Day Key Expiry Warning Banner -->
+    <div id="rotationRemindBanner" class="hidden bg-amber-500 text-navy px-4 py-2 text-xs font-bold">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <span id="rotationRemindText"></span>
+        <button id="bannerRotateBtn" class="px-3 py-1 rounded-lg bg-navy text-white font-extrabold text-xs hover:bg-royal transition">立即更換 60 天金鑰 →</button>
+      </div>
+    </div>
+
+    <!-- Top Executive Notice Strip -->
+    <div class="bg-red-950 text-red-100 border-b border-red-800/60 px-4 py-1.5 text-xs">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <p id="portalTopNotice" class="truncate font-semibold">
+          【跨事業部移交稽核管制中】台南七股麗升 20MW 室內漁電案（12400050）距 2027/01/08 籌設 18 個月終止紅線僅剩 43 天，全案執行「三不現金流止血政策」。
+        </p>
+        <span id="navRoleBadge" class="shrink-0 px-2 py-0.5 rounded bg-white/10 text-amber-200 font-bold text-[11px]">授權團隊</span>
+      </div>
+    </div>
+
+    <!-- Sticky Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-navy/95 backdrop-blur border-b border-white/10 text-slate-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-electric to-royal flex items-center justify-center font-black text-white text-xs shrink-0 shadow">
+            6692
+          </div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">複合光伏專案移交盡職調查・決策暨行動方案追蹤平台</div>
+            <div class="text-[11px] text-slate-400 hidden sm:block">對象：事業部總監與接管團隊成員 · 麥肯錫金字塔架構 ✕ Supabase 即時協作 ✕ 60天強制輪替金鑰</div>
+          </div>
+        </div>
+
+        <nav class="hidden xl:flex items-center gap-5 text-xs font-bold text-slate-300">
+          <a href="#meetings-section" class="hover:text-electric transition">各次會議簡報</a>
+          <a href="#tracker-section" class="hover:text-electric transition">決策閘門與行動追蹤</a>
+          <a href="#simulator-section" class="hover:text-electric transition">10–20MW 縮容模擬</a>
+          <a href="#land-section" class="hover:text-electric transition">18 筆土地實查</a>
+          <a href="decks/m01-leadsun-qigu-dd.html" class="text-sky-300 hover:text-white font-extrabold transition">▶ M01 簡報</a>
+        </nav>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="openSearchModalBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-slate-100 transition">
+            <span>🔍 檢索</span>
+            <kbd class="hidden sm:inline px-1.5 py-0.5 text-[10px] rounded bg-navy text-slate-300 border border-white/15">Ctrl K</kbd>
+          </button>
+          <button id="openRotateKeyModalBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-bold text-amber-200 transition">
+            <span id="navKeyCountdown">🔑 60天週期</span>
+          </button>
+          <button id="btnLockLogout" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-red-600/80 border border-white/15 text-xs font-bold text-slate-200 transition" title="鎖定並登出">
+            🔒 登出
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Director Handover War-Room -->
+    <section class="bg-gradient-to-br from-navy via-[#0A2740] to-[#11395E] text-white border-b border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-9 sm:py-11">
+        <div class="grid lg:grid-cols-12 gap-7 items-center">
+          <div class="lg:col-span-8 space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-electric/20 text-sky-300 border border-electric/40">角色：事業部總監跨部移交接管稽核</span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-red-500/25 text-red-200 border border-red-400/50">案件 12400050｜台南七股麗升 20MW 室內漁電</span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/10 text-slate-300">移交基準切點：2026-11-26</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+              決策暨行動方案追蹤平台<br>
+              <span class="text-sky-400 text-xl sm:text-3xl">首發盡調：台南七股麗升 20MW 室內型漁電統包合約（7.9 億元）</span>
+            </h1>
+            <p class="text-sm text-slate-300 leading-relaxed max-w-3xl">
+              以<strong class="text-white">麥肯錫金字塔原理與零雜訊版型</strong>完成 107 頁統包主合約、配置圖 V5、PVsyst V2、報價單 V6 與 18 筆 NLSC／SFEA 土地實查之知識萃取。整合<strong class="text-amber-300">各次會議 10 分鐘簡報庫、13 張重繪向量 SVG、全域關鍵字檢索、Supabase 即時決策／行動追蹤與 60 天金鑰管理</strong>，協助總監與團隊守住風險底線。
+            </p>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <a href="decks/m01-leadsun-qigu-dd.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-electric hover:bg-sky-400 text-navy font-black text-sm shadow-lg shadow-sky-950/50 transition">
+                <span>▶ 開啟 M01 麥肯錫 10 分鐘完整簡報（16 頁・13 張重繪 SVG）</span>
+              </a>
+              <a href="#tracker-section" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-extrabold text-sm transition">
+                <span>✓ 進入四道閘門與 P0–P2 15 項行動追蹤</span>
+              </a>
+              <a href="#simulator-section" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition">
+                <span>📊 10–20MW 縮容財務試算器</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Director Cut-Off Verdict Card -->
+          <div class="lg:col-span-4 bg-white/5 border border-sky-400/30 rounded-2xl p-5 backdrop-blur-sm space-y-3">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">總監移交核決總綱</span>
+              <span class="text-xs font-black px-2.5 py-0.5 rounded bg-amber-500/30 text-amber-200">附條件接管</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              拒絕無條件概括承受原事業部既有缺失，確立 <strong class="text-white">2026/11/26 移交責任切點</strong>，執行三步鐵律：
+            </p>
+            <ul class="text-xs text-slate-300 space-y-2 leading-snug">
+              <li><strong class="text-red-300">1. 本週鎖死紅線：</strong>倒數 43 天（2027/01/08）發函主張甲方 4 案農容未過＋18 筆高生態區不可歸責展延，並保留 FIT 不扣價權。</li>
+              <li><strong class="text-amber-300">2. 凍結現金流查底稿：</strong>二階評選過關前不採購、不預付睦鄰費；調閱 V6 底稿鎖定 1.5–2.2 億模組／逆變器屬甲供材。</li>
+              <li><strong class="text-emerald-300">3. 技術攻防止損：</strong>以離海 2.5–3.8km 排除 SUS316 升級，趁改圖重議縮容單價、候鳥 7 月停工與修正 p.92 公式。</li>
+            </ul>
+            <div class="pt-1 flex justify-between items-center text-[11px] text-slate-400">
+              <span>原報價聯絡人：張珍華 (V6, 2024/08/23)</span>
+              <a href="decks/m01-leadsun-qigu-dd.html#slide-16" class="text-sky-300 hover:underline font-bold">核決細節 →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 KPI Cards -->
+        <div id="kpiStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-8"></div>
+      </div>
+    </section>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-12">
+
+      <!-- 1. GLOBAL INSTANT KEYWORD SEARCH -->
+      <section id="search-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
+          <div>
+            <h2 class="text-lg font-black text-navy flex items-center gap-2">
+              <span>🔍 全域關鍵字即時檢索引擎</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-royal">跨各次會議簡報 ✕ 18筆地號 ✕ 行動方案 ✕ 稽核日誌</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">支援多關鍵字空白組合檢索（快捷鍵 <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded text-[10px]">Ctrl + K</kbd>），點擊結果直接跳轉對應簡報頁碼或追蹤項目</p>
+          </div>
+          <span id="searchCountBadge" class="text-xs font-extrabold text-royal"></span>
+        </div>
+
+        <div class="relative">
+          <input id="inlineSearchInput" type="text"
+            placeholder="輸入關鍵字查找，例如：2027/01/08、關注減緩區、六成排水、SUS316、模組歸屬、7400萬、候鳥、0.8316、第16條、星崴、私法人..."
+            class="w-full pl-11 pr-20 py-3 rounded-xl border-2 border-slate-200 focus:border-electric focus:outline-none text-sm bg-slate-50 focus:bg-white transition">
+          <span class="absolute left-3.5 top-3.5 text-slate-400">🔎</span>
+          <button id="clearSearchBtn" class="hidden absolute right-3 top-2.5 px-2.5 py-1 text-xs rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold">清除</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 mt-3">
+          <span class="text-xs font-bold text-slate-400 mr-1">熱門稽核快查：</span>
+          <button class="hot-chip px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-navy hover:text-white text-slate-700 transition">2027/01/08</button>
+          <button class="hot-chip px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-navy hover:text-white text-slate-700 transition">關注減緩區</button>
+          <button class="hot-chip px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-navy hover:text-white text-slate-700 transition">六成排水</button>
+          <button class="hot-chip px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-navy hover:text-white text-slate-700 transition">13筆</button>
+          <button class="hot-chip px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-navy hover:text-white text-slate-700 transition">模組歸屬</button>
+          <button class="hot-chip px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-navy hover:text-white text-slate-700 transition">7400萬</button>
+          <button class="hot-chip px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-navy hover:text-white text-slate-700 transition">SUS316</button>
+          <button class="hot-chip px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-navy hover:text-white text-slate-700 transition">候鳥</button>
+          <button class="hot-chip px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-navy hover:text-white text-slate-700 transition">正負號寫反</button>
+          <button class="hot-chip px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-navy hover:text-white text-slate-700 transition">簽約前團險</button>
+          <button class="hot-chip px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-navy hover:text-white text-slate-700 transition">星崴電力</button>
+          <button class="hot-chip px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-navy hover:text-white text-slate-700 transition">反貪污</button>
+        </div>
+
+        <div id="inlineSearchResults" class="hidden mt-4 grid sm:grid-cols-2 gap-3 max-h-96 overflow-y-auto scrollbar-thin pr-1"></div>
+      </section>
+
+      <!-- 2. EXTENSIBLE MEETINGS & BRIEFINGS HUB -->
+      <section id="meetings-section" class="space-y-5">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-royal">EXTENSIBLE BRIEFING ARCHITECTURE</span>
+            <h2 class="text-2xl font-black text-navy mt-0.5">各次會議與專案盡調簡報庫（預留擴充框架）</h2>
+            <p class="text-sm text-slate-600 mt-1">由 Supabase <code class="text-xs bg-slate-200 px-1.5 py-0.5 rounded">ls_dd_meetings</code> 與 <code class="text-xs bg-slate-200 px-1.5 py-0.5 rounded">data/hub.json</code> 雙軌驅動，可隨時掛載後續會議簡報（詳見 <a href="docs/EXPANSION.md" target="_blank" class="text-royal font-bold underline">擴充作業指南</a>）</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap gap-1.5" id="stageFilters">
+              <button data-stage="all" class="stage-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-navy text-white">全部會議</button>
+              <button data-stage="移交盡調稽核" class="stage-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">移交盡調稽核</button>
+              <button data-stage="法務與圖說攻防" class="stage-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">法務與圖說攻防</button>
+              <button data-stage="商務重議決策" class="stage-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">商務重議決策</button>
+              <button data-stage="跨案擴充預留" class="stage-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">跨案擴充預留</button>
+            </div>
+            <button id="openAddMeetingBtn" data-admin-only class="hidden px-3 py-1.5 rounded-lg text-xs font-extrabold bg-royal hover:bg-navy text-white shadow-sm transition">
+              ＋ 登錄新會議簡報
+            </button>
+          </div>
+        </div>
+
+        <div id="meetingsGrid" class="grid md:grid-cols-2 gap-5"></div>
+
+        <!-- M01 16-Slide Quick Direct Links -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-black text-navy">📑 M01 台南七股麗升 20MW 移交盡職調查簡報 ── 16 頁麥肯錫章節快速直達</h3>
+            <a href="decks/m01-leadsun-qigu-dd.html" class="text-xs font-extrabold text-royal hover:underline">開啟全螢幕 10 分鐘簡報檢視器 →</a>
+          </div>
+          <div id="m01QuickSlides" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- 3. SUPABASE REAL-TIME DECISION & ACTION TRACKING CENTER -->
+      <section id="tracker-section" class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-royal">DECISION &amp; ACTION TRACKING ✕ SUPABASE RLS</span>
+            <h2 class="text-2xl font-black text-navy mt-0.5">決策閘門、行動方案追蹤與 60 天金鑰管理中心</h2>
+            <p class="text-sm text-slate-600 mt-1">所有核決狀態、負責人分派、完成勾選、稽核紀錄與金鑰清冊均即時讀寫至 Supabase PostgreSQL 雲端資料庫</p>
+          </div>
+          <div id="dbSyncBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-emerald-800">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Supabase RLS 加密同步連線中</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Tabs -->
+          <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-3 gap-2 overflow-x-auto">
+            <button data-tab="actions" class="tracker-tab px-4 py-2.5 text-sm font-black border-b-2 border-navy text-navy whitespace-nowrap">
+              ✅ P0–P2 行動方案追蹤 <span id="actionCountChip" class="ml-1 px-2 py-0.5 text-[11px] rounded-full bg-navy text-sky-300">0/15</span>
+            </button>
+            <button data-tab="gates" class="tracker-tab px-4 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-navy whitespace-nowrap">
+              🚦 四道移交核決閘門 (G1–G4)
+            </button>
+            <button data-tab="notes" class="tracker-tab px-4 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-navy whitespace-nowrap">
+              📝 風險稽核與會議決議日誌 <span id="notesCountChip" class="ml-1 px-2 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700">0</span>
+            </button>
+            <button data-tab="keys" data-admin-only class="hidden tracker-tab px-4 py-2.5 text-sm font-bold border-b-2 border-transparent text-amber-700 hover:text-navy whitespace-nowrap">
+              🔑 60 天金鑰管理與稽核後台
+            </button>
+          </div>
+
+          <!-- TAB 1: ACTIONS TRACKER -->
+          <div id="panel-actions" class="tracker-panel p-5 sm:p-6 space-y-5">
+            <!-- Progress + Toolbar -->
+            <div class="grid md:grid-cols-12 gap-4 items-center bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div class="md:col-span-6 space-y-1.5">
+                <div class="flex items-center justify-between text-xs font-extrabold text-navy">
+                  <span>接管盡調行動總完成率（含 P0 本週止血進度）</span>
+                  <span id="actionProgressLabel">0%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                  <div id="actionProgressBar" class="h-full bg-gradient-to-r from-royal to-electric transition-all duration-300" style="width:0%"></div>
+                </div>
+                <div id="p0AlertSummary" class="text-[11px] font-bold text-red-700"></div>
+              </div>
+              <div class="md:col-span-6 flex flex-wrap items-center justify-end gap-2">
+                <select id="filterActionPriority" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white">
+                  <option value="all">全部優先級 (P0–P2)</option>
+                  <option value="P0">🚨 P0｜第1週緊急止血</option>
+                  <option value="P1">⚠️ P1｜兩週重談定案</option>
+                  <option value="P2">📌 P2｜案卷與下包治理</option>
+                </select>
+                <select id="filterActionStatus" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white">
+                  <option value="all">全部執行狀態</option>
+                  <option value="open">未完成（待辦/進行中/卡關）</option>
+                  <option value="blocked">🛑 卡關待高層協調</option>
+                  <option value="done">✅ 已完成銷號</option>
+                </select>
+                <button id="btnExportActionsCsv" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-extrabold text-navy">⬇ 匯出 CSV</button>
+                <button id="btnToggleNewActionForm" data-edit-only class="px-3.5 py-1.5 rounded-lg bg-navy hover:bg-royal text-white text-xs font-extrabold transition">＋ 新增行動方案</button>
+              </div>
+            </div>
+
+            <!-- Collapsible Add Action Form -->
+            <form id="newActionForm" class="hidden p-4 rounded-xl bg-sky-50/70 border border-sky-200 space-y-3">
+              <div class="text-xs font-black text-navy">＋ 新增專案決策行動方案（自動寫入 Supabase `ls_dd_actions`）</div>
+              <div class="grid sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">優先級</label>
+                  <select id="newActPriority" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-bold">
+                    <option value="P0">P0｜本週緊急止血</option>
+                    <option value="P1" selected>P1｜兩週重談定案</option>
+                    <option value="P2">P2｜案卷與下包治理</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">專業組別</label>
+                  <input id="newActCategory" type="text" value="跨組協作" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">負責人</label>
+                  <input id="newActAssignee" type="text" placeholder="例：王經理 / 法務組" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">目標完成日</label>
+                  <input id="newActDue" type="date" value="2026-12-10" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                </div>
+              </div>
+              <div class="grid sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">行動方案標題</label>
+                  <input id="newActTitle" type="text" required placeholder="輸入具體可檢核之行動標題..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">合約條款／風險敞口</label>
+                  <input id="newActExposure" type="text" placeholder="例：第14條 / 1,850萬" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">執行內容與驗收標準</label>
+                <textarea id="newActDesc" rows="2" placeholder="補充查核細節或交付物要求..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white"></textarea>
+              </div>
+              <div class="flex justify-end gap-2">
+                <button type="button" id="btnCancelNewAction" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-600">取消</button>
+                <button type="submit" class="px-4 py-1.5 rounded-lg bg-navy text-white text-xs font-extrabold">儲存新增行動</button>
+              </div>
+            </form>
+
+            <!-- Action Items List -->
+            <div id="actionsContainer" class="space-y-3"></div>
+          </div>
+
+          <!-- TAB 2: 4 EXECUTIVE DECISION GATES -->
+          <div id="panel-gates" class="tracker-panel hidden p-5 sm:p-6">
+            <div id="gatesContainer" class="grid md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <!-- TAB 3: RISK AUDIT & HANDOVER NOTES -->
+          <div id="panel-notes" class="tracker-panel hidden p-5 sm:p-6">
+            <div class="grid lg:grid-cols-12 gap-6">
+              <form id="auditNoteForm" class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                <h3 class="text-sm font-black text-navy">＋ 新增盡調風險稽核發現／會議決議</h3>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">稽核類別</label>
+                    <select id="noteCat" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-bold">
+                      <option value="移交稽核">移交稽核</option>
+                      <option value="法務存證">法務存證</option>
+                      <option value="財務重算">財務重算</option>
+                      <option value="技術圖說">技術圖說</option>
+                      <option value="外部介面">外部介面</option>
+                      <option value="會議決議">會議決議</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">風險等級</label>
+                    <select id="noteSev" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-bold">
+                      <option value="critical">🚨 重大紅旗</option>
+                      <option value="high" selected>⚠️ 高度風險</option>
+                      <option value="medium">📌 中度列管</option>
+                      <option value="info">ℹ️ 資訊備查</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">關聯頁碼</label>
+                    <input id="noteSlide" type="number" min="1" max="16" placeholder="1–16" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">標題</label>
+                  <input id="noteTitle" type="text" required placeholder="例：原 PM 回覆 V6 報價單模組甲供底稿佐證..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">查核事實與處置決議</label>
+                  <textarea id="noteContent" rows="4" required placeholder="詳載合約頁碼、公文字號、會議結論或後續追蹤事項..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"></textarea>
+                </div>
+                <button type="submit" data-edit-only class="w-full py-2.5 rounded-xl bg-navy hover:bg-royal text-white text-xs font-extrabold transition">
+                  寫入雲端稽核日誌
+                </button>
+              </form>
+
+              <div class="lg:col-span-7 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-black text-navy">跨事業部移交稽核與決議時間軸</h3>
+                  <span id="notesTotalLabel" class="text-xs font-bold text-slate-500"></span>
+                </div>
+                <div id="notesTimeline" class="space-y-3 max-h-[480px] overflow-y-auto scrollbar-thin pr-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: 60-DAY KEY MANAGEMENT & SECURITY CONSOLE (OWNER/ADMIN ONLY) -->
+          <div id="panel-keys" class="tracker-panel hidden p-5 sm:p-6 space-y-6">
+            <div class="grid lg:grid-cols-12 gap-6">
+              <!-- Issue New 60-Day Key Form -->
+              <form id="issueKeyForm" class="lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                <div class="border-b border-slate-200 pb-2">
+                  <h3 class="text-sm font-black text-navy">🔑 簽發新 60 天團隊存取金鑰</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">每把金鑰強制設定最長 60 天效期，到期自動鎖定</p>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">持有人／小組標籤</label>
+                  <input id="admKeyLabel" type="text" required placeholder="例：法務合約組・陳律師" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">所屬部門／組別</label>
+                    <input id="admKeyDept" type="text" value="複合光伏事業部" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">權限角色</label>
+                    <select id="admKeyScope" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white font-bold">
+                      <option value="member" selected>MEMBER｜團隊成員(可編修)</option>
+                      <option value="viewer">VIEWER｜唯讀檢視</option>
+                      <option value="admin">ADMIN｜專案管理主管</option>
+                      <option value="owner">OWNER｜事業部總監</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">有效天數（上限 60 天）</label>
+                    <input id="admKeyDays" type="number" min="1" max="60" value="60" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-bold">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">自訂金鑰（留空自動產生）</label>
+                    <input id="admKeyCustom" type="text" minlength="8" placeholder="自動產生強金鑰" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-mono">
+                  </div>
+                </div>
+                <button id="admIssueBtn" type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-royal text-white text-xs font-extrabold transition">
+                  簽發 60 天存取金鑰
+                </button>
+                <div id="admKeyReceipt" class="hidden p-3 rounded-xl bg-emerald-50 border-2 border-emerald-400 text-xs text-emerald-900 space-y-1.5"></div>
+              </form>
+
+              <!-- Active Key Registry Table -->
+              <div class="lg:col-span-8 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h3 class="text-sm font-black text-navy">金鑰清冊與 60 天輪替狀態監控</h3>
+                    <p class="text-[11px] text-slate-500">點擊「換發 60 天新鑰」將立即作廢舊金鑰並核發新 60 天金鑰</p>
+                  </div>
+                  <button id="btnRefreshAdminKeys" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-navy">🔄 重新整理</button>
+                </div>
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-navy text-white">
+                      <tr>
+                        <th class="p-2.5">金鑰標籤／部門</th>
+                        <th class="p-2.5">遮罩識別</th>
+                        <th class="p-2.5">權限</th>
+                        <th class="p-2.5">60 天到期日（剩餘）</th>
+                        <th class="p-2.5">使用次數／最後登入</th>
+                        <th class="p-2.5">狀態</th>
+                        <th class="p-2.5">管理操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admKeysTbody" class="divide-y divide-slate-200 bg-white"></tbody>
+                  </table>
+                </div>
+
+                <!-- Security Audit Trail -->
+                <div class="pt-2">
+                  <h4 class="text-xs font-black text-navy mb-2">🛡️ 近期金鑰登入、換發與管理稽核軌跡（`ls_dd_audit_logs`）</h4>
+                  <div class="max-h-48 overflow-y-auto border border-slate-200 rounded-xl scrollbar-thin">
+                    <table class="w-full text-left text-[11px]">
+                      <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                        <tr>
+                          <th class="p-2">台北時間</th>
+                          <th class="p-2">操作身分</th>
+                          <th class="p-2">事件動作</th>
+                          <th class="p-2">目標</th>
+                        </tr>
+                      </thead>
+                      <tbody id="admAuditLogsTbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 4. INTERACTIVE 10-20MW DOWNSIZING FINANCIAL SIMULATOR -->
+      <section id="simulator-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-royal">SYSTEM DYNAMICS FINANCIAL SIMULATOR</span>
+            <h2 class="text-2xl font-black text-navy mt-0.5">10–20 MW 縮容單價失衡與毛利侵蝕動態試算器</h2>
+            <p class="text-sm text-slate-600 mt-1">即時模擬「剔除 5 筆社1（17MW）」、「生態排水退縮（15MW）」、「僅過 2 案（10MW）」下之 7,400 萬剛性固定成本失衡與第 14 條重議目標單價</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-sim-preset="17000,3,2500,0,0" class="sim-preset px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-navy hover:text-white text-xs font-bold text-slate-700 transition">劇本 A1：17MW (剔除社1)</button>
+            <button data-sim-preset="15000,3,4000,0,0" class="sim-preset px-3 py-1.5 rounded-lg bg-navy text-white text-xs font-extrabold transition">劇本 A2：15MW (排水退縮)</button>
+            <button data-sim-preset="10000,4,3000,0,0" class="sim-preset px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-navy hover:text-white text-xs font-bold text-slate-700 transition">劇本 B：10MW (僅過2案)</button>
+            <button data-sim-preset="15000,4,4000,18000,30" class="sim-preset px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-700 hover:text-white border border-red-200 text-xs font-bold text-red-700 transition">極端壓力測試</button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6">
+          <!-- Sliders -->
+          <div class="lg:col-span-5 space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div>
+              <div class="flex justify-between text-xs font-extrabold text-navy mb-1">
+                <span>1. 最終核准掛錶容量 (kW)</span>
+                <span id="simCapVal" class="text-royal font-mono">15,000 kW</span>
+              </div>
+              <input id="simCap" type="range" min="10000" max="20000" step="500" value="15000" class="w-full">
+              <div class="flex justify-between text-[10px] text-slate-400"><span>10,000 kW (僅2案)</span><span>15,000 kW</span><span>20,000 kW (原約)</span></div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-extrabold text-navy mb-1">
+                <span>2. FIT 跨年調降扣價比例 (%)</span>
+                <span id="simFitVal" class="text-amber-700 font-mono">3.0%</span>
+              </div>
+              <input id="simFit" type="range" min="0" max="8" step="0.5" value="3.0" class="w-full">
+              <p class="text-[11px] text-slate-500 mt-0.5">若本週展延函成功鎖死第 2.1(1) 條免責可壓為 0%</p>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-extrabold text-navy mb-1">
+                <span>3. 改圖／二階評選／基樁風速追加成本 (萬元)</span>
+                <span id="simExtraVal" class="text-amber-700 font-mono">4,000 萬元</span>
+              </div>
+              <input id="simExtra" type="range" min="0" max="8000" step="250" value="4000" class="w-full">
+              <p class="text-[11px] text-slate-500 mt-0.5">含 D400 基樁、風速 47.5m/s、候鳥停工二次動員（已扣 SUS316 省項）</p>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-extrabold text-navy mb-1">
+                <span>4. 模組／逆變器歸屬爭議敞口 (萬元)</span>
+                <span id="simModVal" class="text-emerald-700 font-mono">0 萬元</span>
+              </div>
+              <input id="simMod" type="range" min="0" max="22000" step="1000" value="0" class="w-full">
+              <p class="text-[11px] text-slate-500 mt-0.5">確認甲供材為 0 萬；若爭議敗訴乙供敞口高達 15,000–22,000 萬</p>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-extrabold text-navy mb-1">
+                <span>5. 未獲展延之逾期完工天數 (天)</span>
+                <span id="simDelayVal" class="text-emerald-700 font-mono">0 天</span>
+              </div>
+              <input id="simDelay" type="range" min="0" max="100" step="5" value="0" class="w-full">
+              <p class="text-[11px] text-slate-500 mt-0.5">每日罰實際總價 1/1000（上限 10%）</p>
+            </div>
+          </div>
+
+          <!-- Simulation Output -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="grid sm:grid-cols-4 gap-3">
+              <div class="p-3.5 rounded-xl bg-navy text-white">
+                <div class="text-[11px] text-slate-300 font-semibold">調整後合約營收</div>
+                <div id="outRev" class="text-xl font-black text-sky-300 mt-1">5.75 億</div>
+                <div id="outRevSub" class="text-[10px] text-slate-400 mt-0.5">原基準 7.90 億元</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-red-50 border border-red-200">
+                <div class="text-[11px] text-red-800 font-bold">直接毛利侵蝕總額</div>
+                <div id="outErosion" class="text-xl font-black text-red-700 mt-1">-7,628 萬</div>
+                <div id="outErosionPct" class="text-[10px] text-red-600 font-bold mt-0.5">佔調整後營收 13.3%</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="text-[11px] text-amber-900 font-bold">固定成本超額攤提</div>
+                <div id="outFixedLoss" class="text-xl font-black text-amber-800 mt-1">-1,850 萬</div>
+                <div class="text-[10px] text-amber-700 mt-0.5">7,400 萬剛性基數</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300">
+                <div class="text-[11px] text-emerald-900 font-bold">第 14 條保本目標單價</div>
+                <div id="outTargetPrice" class="text-xl font-black text-emerald-800 mt-1">44,585 元</div>
+                <div class="text-[10px] text-emerald-700 font-bold mt-0.5">原單價 39,500 元/kW</div>
+              </div>
+            </div>
+
+            <div id="simAlertBox" class="p-3.5 rounded-xl bg-red-50 border-l-4 border-red-600 text-xs text-red-900 font-semibold leading-relaxed"></div>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 text-navy font-extrabold">
+                  <tr>
+                    <th class="p-2.5">財務衝擊拆解項目</th>
+                    <th class="p-2.5 text-right">試算金額 (萬元)</th>
+                    <th class="p-2.5">總監談判對策判定</th>
+                  </tr>
+                </thead>
+                <tbody id="simBreakdownTbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 18 LAND PARCELS NLSC/SFEA INTERACTIVE EXPLORER -->
+      <section id="land-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-royal">OFFICIAL NLSC &amp; SFEA PARCEL AUDIT</span>
+            <h2 class="text-2xl font-black text-navy mt-0.5">下山子寮段 18 筆標的土地（15.5110 公頃）逐筆實查清冊</h2>
+            <p class="text-sm text-slate-600 mt-1">100% 一般農業區養殖用地（台61線東側 1.63km、距潟湖 2.5km、距外海 3.8km），支援快速篩選「5 筆社1」與「6 筆未使用地」</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="parcelFilters">
+            <button data-pf="all" class="pf-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-navy text-white">全部地號 (18筆)</button>
+            <button data-pf="soc1" class="pf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 border border-red-200 text-red-700 hover:bg-red-100">🚨 涉社1聚落緩衝 (5筆)</button>
+            <button data-pf="unused" class="pf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100">⚠️ 未使用地現況 (6筆)</button>
+            <button data-pf="clean13" class="pf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100">剔除社1後 13 筆</button>
+          </div>
+        </div>
+
+        <div id="parcelStatsBar" class="text-xs font-bold text-slate-600 bg-slate-50 px-3.5 py-2 rounded-lg border border-slate-200"></div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-navy text-white">
+              <tr>
+                <th class="p-2.5">#</th>
+                <th class="p-2.5">地號</th>
+                <th class="p-2.5 text-right">面積 (m²)</th>
+                <th class="p-2.5">使用分區／編定</th>
+                <th class="p-2.5">國土利用現況 (2024/10)</th>
+                <th class="p-2.5">SFEA 區位</th>
+                <th class="p-2.5">敏感代碼</th>
+                <th class="p-2.5">無法施作／退縮／權屬稽核警示</th>
+              </tr>
+            </thead>
+            <tbody id="parcelsTbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="bg-navy text-slate-400 border-t border-slate-800 mt-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <div>
+          <strong class="text-slate-200">進金生能源服務股份有限公司 (6692)</strong> · 複合光伏事業部「決策暨行動方案追蹤平台」
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <a href="docs/EXPANSION.md" target="_blank" class="hover:text-sky-300 font-semibold">會議擴充指南</a>
+          <a href="supabase/schema.sql" target="_blank" class="hover:text-sky-300 font-semibold">Supabase RLS 架構</a>
+          <span>60 天強制輪替金鑰 ✕ PostgreSQL RLS 機密保護</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ==================== CTRL+K GLOBAL SEARCH MODAL ==================== -->
+  <div id="searchModal" class="hidden fixed inset-0 z-50 bg-navy/80 backdrop-blur-sm flex items-start justify-center pt-16 px-4">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="p-4 border-b border-slate-200 flex items-center gap-3">
+        <span class="text-lg">🔍</span>
+        <input id="modalSearchInput" type="text" placeholder="跨各次會議簡報、18 筆地號、行動方案與稽核日誌即時檢索..." class="flex-1 text-sm focus:outline-none">
+        <button id="closeSearchModalBtn" class="px-2.5 py-1 text-xs rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">ESC</button>
+      </div>
+      <div id="modalSearchResults" class="p-3 max-h-[65vh] overflow-y-auto scrollbar-thin grid gap-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 60-DAY KEY ROTATION MODAL ==================== -->
+  <div id="rotateKeyModal" class="hidden fixed inset-0 z-50 bg-navy/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-navy text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold">🔄 60 天存取金鑰定期更換</h3>
+          <p class="text-[11px] text-slate-300 mt-0.5">更換後舊金鑰立即失效，並重新起算 60 天有效週期</p>
+        </div>
+        <button id="closeRotateKeyModalBtn" class="text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="rotateCurrentKeyMeta" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1"></div>
+        <form id="rotateKeyForm" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">目前使用中之舊金鑰</label>
+            <input id="rotCurrentKey" type="password" required placeholder="輸入目前金鑰驗證身分" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono">
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-700">設定新 60 天金鑰（至少 8 碼）</label>
+              <button type="button" id="btnGenRandomKey" class="text-[11px] font-extrabold text-royal hover:underline">🎲 自動產生高強度金鑰</button>
+            </div>
+            <input id="rotNewKey1" type="password" required minlength="8" placeholder="輸入新金鑰" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">再次確認新金鑰</label>
+            <input id="rotNewKey2" type="password" required minlength="8" placeholder="再次輸入新金鑰" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono">
+          </div>
+          <div id="rotateKeyFeedback" class="hidden"></div>
+          <button id="rotSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-royal text-white text-xs font-extrabold transition">
+            立即更換並重設 60 天效期
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== REGISTER NEW MEETING BRIEFING MODAL ==================== -->
+  <div id="addMeetingModal" class="hidden fixed inset-0 z-50 bg-navy/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-navy text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold">＋ 登錄／更新會議簡報連結（擴充架構）</h3>
+          <p class="text-[11px] text-slate-300 mt-0.5">寫入 Supabase `ls_dd_meetings`，即時同步呈現於平台首頁與全域檢索</p>
+        </div>
+        <button id="closeAddMeetingBtn" class="text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <form id="addMeetingForm" class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">會議代號</label>
+            <input id="mtgId" type="text" required placeholder="例：M02 或 M05" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">會議階段分類</label>
+            <select id="mtgStage" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-bold bg-white">
+              <option value="移交盡調稽核">移交盡調稽核</option>
+              <option value="法務與圖說攻防" selected>法務與圖說攻防</option>
+              <option value="商務重議決策">商務重議決策</option>
+              <option value="跨案擴充預留">跨案擴充預留</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">會議日期</label>
+            <input id="mtgDate" type="text" value="2026-12-10" required class="w-full px-3 py-2 rounded-lg border border-slate-300">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">會議簡報標題</label>
+          <input id="mtgTitle" type="text" required placeholder="輸入完整會議與簡報名稱..." class="w-full px-3 py-2 rounded-lg border border-slate-300">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">副標題摘要</label>
+          <input id="mtgSubtitle" type="text" placeholder="簡述本次會議核心議題..." class="w-full px-3 py-2 rounded-lg border border-slate-300">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">總監裁示／狀態標籤</label>
+            <input id="mtgVerdict" type="text" value="已完稿上線" class="w-full px-3 py-2 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">簡報連結路徑（留空則為預留槽位）</label>
+            <input id="mtgUrl" type="text" placeholder="例：decks/m02-extension.html" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">三大重點亮點（每行一項）</label>
+          <textarea id="mtgHighlights" rows="3" placeholder="亮點一&#10;亮點二&#10;亮點三" class="w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-royal text-white font-extrabold transition">
+          儲存會議簡報卡片
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/auth-gate.js"></script>
+  <script src="assets/js/portal.js"></script>
+</body>
+</html>

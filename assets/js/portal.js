@@ -1,0 +1,1141 @@
+(function () {
+  'use strict';
+
+  const auth = window.LSDDAuth;
+  const esc = auth.esc;
+  const PROJECT_SLUG = 'tainan-leadsun-20mw';
+
+  let hubData = null;
+  let staticSearchIndex = [];
+  let meetingsList = [];
+  let gatesMap = {};
+  let actionsList = [];
+  let notesList = [];
+  let activeStageFilter = 'all';
+
+  // ==================== BOOT AFTER 60-DAY KEY UNLOCK ====================
+  async function startPortal() {
+    try {
+      const [hRes, sRes] = await Promise.all([
+        fetch('data/hub.json'),
+        fetch('data/search-index.json'),
+      ]);
+      hubData = await hRes.json();
+      staticSearchIndex = await sRes.json();
+    } catch (e) {
+      console.error('載入基礎資料失敗:', e);
+      return;
+    }
+
+    meetingsList = [...(hubData.meetings || [])];
+    renderKPIs();
+    renderQuickSlides();
+    renderParcels('all');
+    runSimulator();
+
+    await syncAllFromSupabase();
+    bindPortalEvents();
+
+    if (auth.permissions.is_admin) {
+      loadAdminKeyConsole();
+    }
+  }
+
+  // ==================== SUPABASE DATA SYNC ====================
+  async function syncAllFromSupabase() {
+    const sb = auth.sb;
+    const syncBadge = document.getElementById('dbSyncBadge');
+    if (!sb) return;
+
+    try {
+      const [gRes, aRes, nRes, mRes] = await Promise.all([
+        sb.from('ls_dd_gates').select('*').eq('project_slug', PROJECT_SLUG),
+        sb.from('ls_dd_actions').select('*').eq('project_slug', PROJECT_SLUG).order('sort_order', { ascending: true }),
+        sb.from('ls_dd_notes').select('*').eq('project_slug', PROJECT_SLUG).order('created_at', { ascending: false }),
+        sb.from('ls_dd_meetings').select('*').order('sort_order', { ascending: true }),
+      ]);
+
+      if (!gRes.error && gRes.data) {
+        gatesMap = {};
+        gRes.data.forEach((r) => { gatesMap[r.gate_key] = r; });
+      }
+      if (!aRes.error && aRes.data) {
+        actionsList = aRes.data;
+      }
+      if (!nRes.error && nRes.data) {
+        notesList = nRes.data;
+      }
+      if (!mRes.error && mRes.data && mRes.data.length) {
+        meetingsList = mRes.data;
+      }
+
+      if (syncBadge) {
+        syncBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Supabase RLS 即時同步已連線（${esc(auth.keyLabel)}）</span>`;
+      }
+    } catch (err) {
+      console.warn('Supabase sync fallback:', err);
+    }
+
+    renderMeetings(activeStageFilter);
+    renderGates();
+    renderActions();
+    renderNotes();
+  }
+
+  // ==================== 1. KPI & MEETINGS HUB ====================
+  function renderKPIs() {
+    const el = document.getElementById('kpiStrip');
+    if (!el || !hubData) return;
+    const toneMap = {
+      danger: 'border-red-400/50 bg-red-950/35 text-red-200',
+      warning: 'border-amber-400/50 bg-amber-950/35 text-amber-200',
+      success: 'border-emerald-400/50 bg-emerald-950/35 text-emerald-200',
+      navy: 'border-white/15 bg-white/5 text-sky-200',
+    };
+    el.innerHTML = hubData.kpis
+      .map((k) => {
+        const cls = toneMap[k.tone] || toneMap.navy;
+        return `<div class="rounded-xl border p-3.5 backdrop-blur-sm ${cls}">
+          <div class="text-[11px] font-bold opacity-90">${esc(k.label)}</div>
+          <div class="text-xl font-black text-white mt-0.5">${esc(k.value)}</div>
+          <div class="text-[10.5px] opacity-85 mt-0.5 leading-snug">${esc(k.sub)}</div>
+        </div>`;
+      })
+      .join('');
+  }
+
+  function renderMeetings(stage = 'all') {
+    const grid = document.getElementById('meetingsGrid');
+    if (!grid) return;
+    const filtered = stage === 'all' ? meetingsList : meetingsList.filter((m) => m.stage === stage);
+
+    grid.innerHTML = filtered
+      .map((m) => {
+        const isReady = m.status === 'ready' && Boolean(m.deck_url);
+        const highlights = Array.isArray(m.highlights) ? m.highlights : [];
+        const tags = Array.isArray(m.tags) ? m.tags : [];
+        return `
+        <article class="bg-white rounded-2xl border ${isReady ? 'border-royal/45 shadow-md ring-1 ring-electric/25' : 'border-slate-200 border-dashed'} p-5 flex flex-col justify-between gap-4 transition hover:shadow-lg">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-black ${isReady ? 'bg-navy text-sky-300' : 'bg-slate-200 text-slate-700'}">${esc(m.id)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">${esc(m.stage)}</span>
+                <span class="text-xs text-slate-400 font-medium">${esc(m.meeting_date)}</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${isReady ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-500'}">${esc(m.verdict)}</span>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-black text-navy leading-snug">${esc(m.title)}</h3>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">${esc(m.subtitle || '')}</p>
+            </div>
+            <ul class="space-y-1.5 text-xs text-slate-700">
+              ${highlights.map((h) => `<li class="flex gap-2"><span class="text-electric font-black">▸</span><span>${esc(h)}</span></li>`).join('')}
+            </ul>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${tags.map((t) => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-semibold">#${esc(t)}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+            <div class="text-xs text-slate-500 font-bold">
+              ${isReady ? `⏱ ${esc(m.duration)} · ${m.slide_count || 16} 頁 · ${m.svg_count || 13} 張重繪 SVG` : `📌 預留擴充槽位（可隨時掛載新會議簡報）`}
+            </div>
+            ${
+              isReady
+                ? `<a href="${esc(m.deck_url)}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy hover:bg-royal text-white text-xs font-black transition shadow-sm">開啟簡報 →</a>`
+                : `<a href="docs/EXPANSION.md" target="_blank" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">擴充規範</a>`
+            }
+          </div>
+        </article>`;
+      })
+      .join('');
+  }
+
+  function renderQuickSlides() {
+    const el = document.getElementById('m01QuickSlides');
+    if (!el) return;
+    const slides = staticSearchIndex.filter((s) => s.type === 'slide' && s.meetingId === 'M01');
+    el.innerHTML = slides
+      .map(
+        (s) => `
+      <a href="${esc(s.url)}" class="group p-2.5 rounded-xl border border-slate-200 hover:border-electric hover:bg-sky-50/70 transition flex flex-col gap-1">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-black text-royal">第 ${String(s.slideNo).padStart(2, '0')} 頁</span>
+          <span class="text-[10px] text-slate-400 truncate max-w-[115px]">${esc(s.section)}</span>
+        </div>
+        <div class="text-xs font-bold text-navy group-hover:text-royal line-clamp-2 leading-snug">${esc(s.title)}</div>
+      </a>`
+      )
+      .join('');
+  }
+
+  // ==================== 2. GLOBAL INSTANT KEYWORD SEARCH ====================
+  function buildCombinedSearchCorpus() {
+    const dynamicActions = actionsList.map((a) => ({
+      type: 'action',
+      meetingId: a.priority,
+      slideNo: a.slide_no || 15,
+      section: `行動追蹤 · ${a.category}`,
+      archetype: `${a.action_key}｜${a.completed ? '已完成' : '追蹤中'}`,
+      title: `[${a.action_key}] ${a.title}`,
+      snippet: `${a.description || ''}｜條款：${a.clause_ref || '—'}｜敞口：${a.exposure_ntd || '—'}｜負責：${a.assignee || '待指派'}｜備註：${a.evidence_note || '無'}`,
+      keywords: [a.action_key, a.priority, a.category, a.assignee || '', a.clause_ref || ''],
+      url: `#action-row-${a.action_key}`,
+    }));
+
+    const dynamicNotes = notesList.map((n) => ({
+      type: 'note',
+      meetingId: n.meeting_id || '稽核',
+      slideNo: n.slide_no || 1,
+      section: `稽核日誌 · ${n.category}`,
+      archetype: n.author_label || '團隊紀錄',
+      title: n.title,
+      snippet: n.content,
+      keywords: [n.category, n.severity],
+      url: `#note-card-${n.id}`,
+    }));
+
+    const dynamicMeetings = meetingsList
+      .filter((m) => m.id !== 'M01')
+      .map((m) => ({
+        type: 'meeting',
+        meetingId: m.id,
+        slideNo: 1,
+        section: m.stage,
+        archetype: m.verdict,
+        title: `${m.id}｜${m.title}`,
+        snippet: `${m.subtitle} ${(m.highlights || []).join('；')}`,
+        keywords: m.tags || [],
+        url: m.deck_url || '#meetings-section',
+      }));
+
+    return [...staticSearchIndex, ...dynamicActions, ...dynamicNotes, ...dynamicMeetings];
+  }
+
+  function highlightTokens(str, tokens) {
+    let safe = esc(str);
+    tokens.forEach((t) => {
+      const re = new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      safe = safe.replace(re, '<mark>$1</mark>');
+    });
+    return safe;
+  }
+
+  function executeSearch(rawQuery) {
+    const q = rawQuery.trim().toLowerCase();
+    if (!q) return [];
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const corpus = buildCombinedSearchCorpus();
+    return corpus.filter((item) => {
+      const hay = [
+        item.title,
+        item.section,
+        item.archetype,
+        item.snippet,
+        ...(item.keywords || []),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return tokens.every((t) => hay.includes(t));
+    });
+  }
+
+  function renderSearchHits(container, rawQuery, onChosen) {
+    const tokens = rawQuery.trim().split(/\s+/).filter(Boolean);
+    if (!tokens.length) {
+      container.innerHTML = '';
+      return 0;
+    }
+    const hits = executeSearch(rawQuery);
+    if (!hits.length) {
+      container.innerHTML = `<div class="col-span-2 p-6 text-center text-xs text-slate-500">查無「${esc(rawQuery)}」相符項目，請嘗試「2027/01/08」、「六成排水」、「SUS316」、「模組」、「0.8316」或「星崴」。</div>`;
+      return 0;
+    }
+
+    const badgeStyle = {
+      slide: 'bg-sky-100 text-royal',
+      parcel: 'bg-emerald-100 text-emerald-800',
+      action: 'bg-amber-100 text-amber-900',
+      note: 'bg-purple-100 text-purple-900',
+      meeting: 'bg-slate-200 text-navy',
+    };
+
+    container.innerHTML = hits
+      .map((h) => {
+        const bCls = badgeStyle[h.type] || badgeStyle.slide;
+        const label =
+          h.type === 'slide'
+            ? `📑 ${esc(h.meetingId)} 第 ${h.slideNo} 頁`
+            : h.type === 'parcel'
+            ? `🗺️ 地號實查`
+            : h.type === 'action'
+            ? `✅ ${esc(h.meetingId)} 行動方案`
+            : h.type === 'note'
+            ? `📝 稽核日誌`
+            : `📂 會議簡報`;
+
+        return `<div class="search-hit-card p-3.5 rounded-xl border border-slate-200 hover:border-electric hover:bg-sky-50/50 cursor-pointer transition bg-white" data-target-url="${esc(h.url)}">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${bCls}">${label}</span>
+            <span class="text-[10px] text-slate-400 font-bold truncate">${esc(h.archetype)}</span>
+          </div>
+          <div class="text-xs sm:text-sm font-black text-navy leading-snug">${highlightTokens(h.title, tokens)}</div>
+          <p class="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">${highlightTokens(h.snippet, tokens)}</p>
+        </div>`;
+      })
+      .join('');
+
+    container.querySelectorAll('.search-hit-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const url = card.dataset.targetUrl;
+        if (onChosen) onChosen();
+        if (url.startsWith('#land-section|')) {
+          const lot = url.split('|')[1];
+          renderParcels('all');
+          document.getElementById('land-section')?.scrollIntoView({ behavior: 'smooth' });
+          setTimeout(() => {
+            const row = document.querySelector(`[data-lot-row="${lot}"]`);
+            if (row) {
+              row.classList.add('ring-2', 'ring-electric', 'bg-sky-50');
+              row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }, 300);
+        } else if (url.startsWith('#action-row-')) {
+          switchTrackerTab('actions');
+          document.getElementById('tracker-section')?.scrollIntoView({ behavior: 'smooth' });
+          setTimeout(() => {
+            const el = document.querySelector(url);
+            if (el) {
+              el.classList.add('ring-2', 'ring-electric');
+              el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }, 250);
+        } else if (url.startsWith('#note-card-')) {
+          switchTrackerTab('notes');
+          document.getElementById('tracker-section')?.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          window.location.href = url;
+        }
+      });
+    });
+
+    return hits.length;
+  }
+
+  // ==================== 3. GATES, ACTIONS & NOTES (SUPABASE CRUD) ====================
+  function switchTrackerTab(tabId) {
+    document.querySelectorAll('.tracker-tab').forEach((t) => {
+      const active = t.dataset.tab === tabId;
+      t.classList.toggle('border-navy', active);
+      t.classList.toggle('text-navy', active);
+      t.classList.toggle('font-black', active);
+      t.classList.toggle('border-transparent', !active);
+      t.classList.toggle('text-slate-500', !active && t.dataset.tab !== 'keys');
+    });
+    document.querySelectorAll('.tracker-panel').forEach((p) => p.classList.add('hidden'));
+    document.getElementById(`panel-${tabId}`)?.classList.remove('hidden');
+    if (tabId === 'keys' && auth.permissions.is_admin) {
+      loadAdminKeyConsole();
+    }
+  }
+
+  function renderGates() {
+    const el = document.getElementById('gatesContainer');
+    if (!el || !hubData) return;
+
+    const stColors = {
+      pending: 'border-slate-300 bg-slate-50',
+      go: 'border-emerald-500 bg-emerald-50/40',
+      conditional: 'border-amber-400 bg-amber-50/40',
+      hold: 'border-red-400 bg-red-50/40',
+      stop_loss: 'border-red-700 bg-red-100/50',
+    };
+
+    el.innerHTML = hubData.gates
+      .map((g) => {
+        const rec = gatesMap[g.key] || {
+          status: g.defaultStatus,
+          owner_name: '',
+          cut_off_verdict: '',
+          evidence_note: '',
+        };
+        const canEdit = auth.permissions.can_edit;
+        return `
+        <div class="rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 ${stColors[rec.status] || stColors.conditional}">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-black text-navy">${esc(g.number)}｜${esc(g.title)}</span>
+              <span class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${esc(g.citation)}</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">${esc(g.requirement)}</p>
+            <div class="text-[11px] text-red-800 bg-red-50 border-l-3 border-red-500 p-2 rounded">
+              <strong>失守後果：</strong>${esc(g.consequence)}
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2.5 border-t border-slate-200/80 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <select data-gate-st="${esc(g.key)}" ${canEdit ? '' : 'disabled'} class="px-2.5 py-1.5 rounded-lg border border-slate-300 font-extrabold bg-white">
+                <option value="conditional" ${rec.status === 'conditional' ? 'selected' : ''}>⚠️ 附條件列管</option>
+                <option value="hold" ${rec.status === 'hold' ? 'selected' : ''}>🛑 凍結暫緩</option>
+                <option value="go" ${rec.status === 'go' ? 'selected' : ''}>✅ 通過放行 (Go)</option>
+                <option value="stop_loss" ${rec.status === 'stop_loss' ? 'selected' : ''}>🚨 啟動第23/25條退場</option>
+                <option value="pending" ${rec.status === 'pending' ? 'selected' : ''}>⏳ 待查核</option>
+              </select>
+              <input data-gate-own="${esc(g.key)}" ${canEdit ? '' : 'disabled'} type="text" value="${esc(rec.owner_name)}" placeholder="主責組別／人員" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+            </div>
+            <input data-gate-verdict="${esc(g.key)}" ${canEdit ? '' : 'disabled'} type="text" value="${esc(rec.cut_off_verdict)}" placeholder="總監移交切點裁示..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+            <textarea data-gate-note="${esc(g.key)}" ${canEdit ? '' : 'disabled'} rows="2" placeholder="查核進度與公文單據佐證..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">${esc(rec.evidence_note)}</textarea>
+            ${
+              canEdit
+                ? `<button data-save-gate="${esc(g.key)}" class="w-full py-2 rounded-xl bg-navy hover:bg-royal text-white font-extrabold transition">儲存閘門裁示至雲端</button>`
+                : ''
+            }
+          </div>
+        </div>`;
+      })
+      .join('');
+
+    el.querySelectorAll('[data-save-gate]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const key = btn.dataset.saveGate;
+        const payload = {
+          project_slug: PROJECT_SLUG,
+          gate_key: key,
+          status: el.querySelector(`[data-gate-st="${key}"]`).value,
+          owner_name: el.querySelector(`[data-gate-own="${key}"]`).value.trim(),
+          cut_off_verdict: el.querySelector(`[data-gate-verdict="${key}"]`).value.trim(),
+          evidence_note: el.querySelector(`[data-gate-note="${key}"]`).value.trim(),
+          updated_by_label: auth.keyLabel,
+        };
+        btn.disabled = true;
+        const { error } = await auth.sb.from('ls_dd_gates').upsert(payload, { onConflict: 'project_slug,gate_key' });
+        btn.disabled = false;
+        if (error) {
+          auth.showToast('儲存失敗：' + error.message, true);
+        } else {
+          gatesMap[key] = payload;
+          renderGates();
+          auth.showToast(`已同步更新 ${key} 閘門決議！`);
+        }
+      });
+    });
+  }
+
+  function renderActions() {
+    const container = document.getElementById('actionsContainer');
+    if (!container) return;
+
+    const total = actionsList.length || 1;
+    const doneCount = actionsList.filter((a) => a.completed || a.status === 'done').length;
+    const p0All = actionsList.filter((a) => a.priority === 'P0');
+    const p0Done = p0All.filter((a) => a.completed || a.status === 'done').length;
+    const pct = Math.round((doneCount / total) * 100);
+
+    document.getElementById('actionCountChip').textContent = `${doneCount}/${actionsList.length}`;
+    document.getElementById('actionProgressLabel').textContent = `${pct}%（已完成 ${doneCount} / ${actionsList.length} 項）`;
+    document.getElementById('actionProgressBar').style.width = `${pct}%`;
+    document.getElementById('p0AlertSummary').textContent =
+      `🚨 P0 第 1 週緊急止血進度：已完成 ${p0Done} / ${p0All.length} 項（2027/01/08 紅線倒數 43 天）`;
+
+    const priFilter = document.getElementById('filterActionPriority')?.value || 'all';
+    const stFilter = document.getElementById('filterActionStatus')?.value || 'all';
+
+    const visible = actionsList.filter((a) => {
+      if (priFilter !== 'all' && a.priority !== priFilter) return false;
+      const isDone = a.completed || a.status === 'done';
+      if (stFilter === 'open' && isDone) return false;
+      if (stFilter === 'done' && !isDone) return false;
+      if (stFilter === 'blocked' && a.status !== 'blocked') return false;
+      return true;
+    });
+
+    if (!visible.length) {
+      container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 border border-dashed rounded-xl">目前篩選條件下無符合之行動方案。</div>';
+      return;
+    }
+
+    const pBadge = {
+      P0: 'bg-red-600 text-white',
+      P1: 'bg-amber-500 text-navy',
+      P2: 'bg-navy text-sky-300',
+    };
+
+    const canEdit = auth.permissions.can_edit;
+
+    container.innerHTML = visible
+      .map((a) => {
+        const isDone = a.completed || a.status === 'done';
+        return `
+        <div id="action-row-${esc(a.action_key)}" class="rounded-xl border ${isDone ? 'bg-emerald-50/50 border-emerald-300' : a.priority === 'P0' ? 'bg-white border-red-200 shadow-sm' : 'bg-white border-slate-200'} p-4 space-y-2.5 transition">
+          <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+            <label class="flex items-start gap-3 cursor-pointer flex-1">
+              <input type="checkbox" data-act-cb="${esc(a.action_key)}" ${isDone ? 'checked' : ''} ${canEdit ? '' : 'disabled'} class="mt-1 w-4 h-4 rounded accent-navy">
+              <div class="space-y-1 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-black ${pBadge[a.priority] || pBadge.P1}">${esc(a.priority)}</span>
+                  <span class="font-mono text-xs font-extrabold text-royal">${esc(a.action_key)}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-bold">${esc(a.category)}</span>
+                  ${a.clause_ref ? `<span class="text-[11px] text-slate-500 font-semibold">📜 ${esc(a.clause_ref)}</span>` : ''}
+                  ${a.exposure_ntd ? `<span class="px-2 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 text-[10.5px] font-extrabold">💰 ${esc(a.exposure_ntd)}</span>` : ''}
+                </div>
+                <div class="text-sm font-black ${isDone ? 'line-through text-slate-400' : 'text-navy'}">${esc(a.title)}</div>
+                <p class="text-xs text-slate-600 leading-relaxed">${esc(a.description || '')}</p>
+              </div>
+            </label>
+
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pl-7 lg:pl-0 shrink-0">
+              <select data-act-status="${esc(a.action_key)}" ${canEdit ? '' : 'disabled'} class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white">
+                <option value="todo" ${a.status === 'todo' ? 'selected' : ''}>⏳ 待辦</option>
+                <option value="in_progress" ${a.status === 'in_progress' ? 'selected' : ''}>🔄 進行中</option>
+                <option value="blocked" ${a.status === 'blocked' ? 'selected' : ''}>🛑 卡關</option>
+                <option value="done" ${isDone ? 'selected' : ''}>✅ 已完成</option>
+              </select>
+              <input type="text" data-act-assignee="${esc(a.action_key)}" ${canEdit ? '' : 'disabled'} value="${esc(a.assignee || '')}" placeholder="負責人" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+              <input type="date" data-act-due="${esc(a.action_key)}" ${canEdit ? '' : 'disabled'} value="${esc(a.due_date || '')}" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+              ${a.slide_no ? `<a href="decks/m01-leadsun-qigu-dd.html#slide-${a.slide_no}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-navy hover:text-white text-slate-700 text-[11px] font-extrabold transition">第 ${a.slide_no} 頁</a>` : ''}
+            </div>
+          </div>
+
+          <div class="pl-7 flex items-center gap-2">
+            <input type="text" data-act-note="${esc(a.action_key)}" ${canEdit ? '' : 'disabled'} value="${esc(a.evidence_note || '')}"
+              placeholder="填寫辦理進度、發文字號或單據備註（按 Enter 或點擊儲存同步雲端）..."
+              class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white text-xs">
+            ${canEdit ? `<button data-act-save="${esc(a.action_key)}" class="px-3 py-1.5 rounded-lg bg-navy hover:bg-royal text-white text-xs font-extrabold shrink-0">儲存更新</button>` : ''}
+          </div>
+        </div>`;
+      })
+      .join('');
+
+    async function saveActionItem(actionKey, fromCheckbox = false) {
+      const target = actionsList.find((x) => x.action_key === actionKey);
+      if (!target) return;
+      const cb = container.querySelector(`[data-act-cb="${actionKey}"]`);
+      const stSel = container.querySelector(`[data-act-status="${actionKey}"]`);
+      const assignee = container.querySelector(`[data-act-assignee="${actionKey}"]`).value.trim();
+      const due = container.querySelector(`[data-act-due="${actionKey}"]`).value || null;
+      const note = container.querySelector(`[data-act-note="${actionKey}"]`).value.trim();
+
+      let nextCompleted = cb.checked;
+      let nextStatus = stSel.value;
+      if (fromCheckbox) {
+        nextStatus = nextCompleted ? 'done' : 'in_progress';
+      } else {
+        nextCompleted = nextStatus === 'done';
+      }
+
+      const patch = {
+        completed: nextCompleted,
+        status: nextStatus,
+        assignee,
+        due_date: due,
+        evidence_note: note,
+        updated_by_label: auth.keyLabel,
+      };
+
+      const { error } = await auth.sb
+        .from('ls_dd_actions')
+        .update(patch)
+        .eq('project_slug', PROJECT_SLUG)
+        .eq('action_key', actionKey);
+
+      if (error) {
+        auth.showToast('行動更新失敗：' + error.message, true);
+      } else {
+        Object.assign(target, patch);
+        renderActions();
+        auth.showToast(`已同步更新行動方案 ${actionKey}`);
+      }
+    }
+
+    container.querySelectorAll('[data-act-cb]').forEach((cb) => {
+      cb.addEventListener('change', () => saveActionItem(cb.dataset.actCb, true));
+    });
+    container.querySelectorAll('[data-act-status]').forEach((sel) => {
+      sel.addEventListener('change', () => saveActionItem(sel.dataset.actStatus, false));
+    });
+    container.querySelectorAll('[data-act-save]').forEach((btn) => {
+      btn.addEventListener('click', () => saveActionItem(btn.dataset.actSave, false));
+    });
+    container.querySelectorAll('[data-act-note]').forEach((inp) => {
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          saveActionItem(inp.dataset.actNote, false);
+        }
+      });
+    });
+  }
+
+  function renderNotes() {
+    const el = document.getElementById('notesTimeline');
+    const chip = document.getElementById('notesCountChip');
+    const lbl = document.getElementById('notesTotalLabel');
+    if (!el) return;
+
+    if (chip) chip.textContent = String(notesList.length);
+    if (lbl) lbl.textContent = `共 ${notesList.length} 筆稽核紀錄`;
+
+    const sevBadge = {
+      critical: 'bg-red-600 text-white',
+      high: 'bg-amber-500 text-navy',
+      medium: 'bg-sky-600 text-white',
+      info: 'bg-slate-500 text-white',
+    };
+    const sevText = {
+      critical: '重大紅旗',
+      high: '高度風險',
+      medium: '中度列管',
+      info: '資訊備查',
+    };
+
+    if (!notesList.length) {
+      el.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 border border-dashed rounded-xl">尚無稽核紀錄。</div>';
+      return;
+    }
+
+    el.innerHTML = notesList
+      .map(
+        (n) => `
+      <div id="note-card-${esc(n.id)}" class="p-4 rounded-xl border border-slate-200 bg-white space-y-1.5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded text-[10px] font-black ${sevBadge[n.severity] || sevBadge.high}">${sevText[n.severity] || '風險'}</span>
+            <span class="px-2 py-0.5 rounded bg-navy text-sky-300 text-[10px] font-bold">${esc(n.category)}</span>
+            ${n.slide_no ? `<a href="decks/m01-leadsun-qigu-dd.html#slide-${n.slide_no}" class="text-[11px] font-extrabold text-royal hover:underline">關聯第 ${n.slide_no} 頁</a>` : ''}
+            <span class="text-[11px] text-slate-400">${esc(n.author_label)} · ${auth.twDate(n.created_at)}</span>
+          </div>
+          ${auth.permissions.can_edit ? `<button data-del-note="${esc(n.id)}" class="text-[11px] text-slate-400 hover:text-red-600 font-bold">刪除</button>` : ''}
+        </div>
+        <div class="text-sm font-black text-navy">${esc(n.title)}</div>
+        <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${esc(n.content)}</p>
+      </div>`
+      )
+      .join('');
+
+    el.querySelectorAll('[data-del-note]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('確定要刪除此筆稽核紀錄？')) return;
+        const id = btn.dataset.delNote;
+        const { error } = await auth.sb.from('ls_dd_notes').delete().eq('id', id);
+        if (!error) {
+          notesList = notesList.filter((x) => x.id !== id);
+          renderNotes();
+          auth.showToast('已刪除該筆紀錄');
+        }
+      });
+    });
+  }
+
+  // ==================== 4. 60-DAY KEY ADMIN CONSOLE ====================
+  async function loadAdminKeyConsole() {
+    if (!auth.permissions.is_admin) return;
+    const keysTbody = document.getElementById('admKeysTbody');
+    const logsTbody = document.getElementById('admAuditLogsTbody');
+    if (keysTbody) keysTbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400">載入 60 天金鑰清冊中…</td></tr>';
+
+    try {
+      const res = await auth.apiCall({ action: 'admin_overview' });
+      const keys = res.keys || [];
+      const logs = res.audit_logs || [];
+
+      if (keysTbody) {
+        keysTbody.innerHTML = keys
+          .map((k) => {
+            const remDays = k.expires_at ? Math.ceil((Date.parse(k.expires_at) - Date.now()) / 86400000) : 60;
+            const expBadge =
+              remDays <= 0
+                ? `<span class="text-red-600 font-black">${esc(auth.twDate(k.expires_at))}（已過期）</span>`
+                : remDays <= 14
+                ? `<span class="text-amber-700 font-black">${esc(auth.twDate(k.expires_at))}（剩 ${remDays} 天）</span>`
+                : `<span class="text-slate-700 font-semibold">${esc(auth.twDate(k.expires_at))}（剩 ${remDays} 天）</span>`;
+
+            const stPill = !k.enabled
+              ? '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-500 font-bold">已停用/舊鑰</span>'
+              : remDays <= 0
+              ? '<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold">60天到期鎖定</span>'
+              : '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">有效啟用中</span>';
+
+            return `<tr class="${k.is_current ? 'bg-sky-50/70' : ''}">
+              <td class="p-2.5">
+                <div class="font-extrabold text-navy">${esc(k.label)} ${k.is_current ? '<span class="px-1.5 py-0.5 rounded bg-navy text-sky-300 text-[10px]">目前登入</span>' : ''}</div>
+                <div class="text-[10.5px] text-slate-400">${esc(k.department || '')}</div>
+              </td>
+              <td class="p-2.5 font-mono font-bold text-slate-700">${esc(k.key_hint)}</td>
+              <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 font-extrabold text-navy uppercase">${esc(k.scope)}</span></td>
+              <td class="p-2.5">${expBadge}</td>
+              <td class="p-2.5 text-[11px] text-slate-600">${k.usage_count || 0} 次 · ${k.last_used_at ? esc(auth.twFull(k.last_used_at)) : '尚未登入'}</td>
+              <td class="p-2.5">${stPill}</td>
+              <td class="p-2.5 space-x-1.5 whitespace-nowrap">
+                ${
+                  k.enabled
+                    ? `<button data-adm-rot="${esc(k.id)}" data-adm-lbl="${esc(k.label)}" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold">換發60天新鑰</button>`
+                    : ''
+                }
+                ${
+                  !k.is_current
+                    ? `<button data-adm-toggle="${esc(k.id)}" data-adm-en="${!k.enabled}" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">${k.enabled ? '停用' : '啟用'}</button>
+                       <button data-adm-del="${esc(k.id)}" class="px-2 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 font-bold">刪除</button>`
+                    : ''
+                }
+              </td>
+            </tr>`;
+          })
+          .join('');
+
+        keysTbody.querySelectorAll('[data-adm-rot]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.admRot;
+            const lbl = btn.dataset.admLbl;
+            if (!confirm(`確定要換發「${lbl}」的新 60 天金鑰嗎？舊金鑰將立即失效！`)) return;
+            try {
+              const r = await auth.apiCall({ action: 'admin_rotate_key', id });
+              if (r.self_rotated && r.gate_token) {
+                auth.setGateToken(r.gate_token);
+                auth.rotation = r.rotation;
+                auth.updateRotationUI();
+              }
+              const box = document.getElementById('admKeyReceipt');
+              if (box) {
+                box.innerHTML = `
+                  <div class="font-black">✅ 已成功換發 60 天新金鑰（僅顯示一次，請立即複製交付）：</div>
+                  <div class="p-2 bg-white border border-emerald-400 rounded font-mono text-sm font-black select-all">${esc(r.plaintext_key)}</div>
+                  <div>對象：${esc(r.key.label)} · 新到期日：${esc(auth.twDate(r.key.expires_at))}</div>
+                `;
+                box.classList.remove('hidden');
+              }
+              loadAdminKeyConsole();
+            } catch (e) {
+              auth.showToast(e.message, true);
+            }
+          });
+        });
+
+        keysTbody.querySelectorAll('[data-adm-toggle]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            try {
+              await auth.apiCall({
+                action: 'update_access_key',
+                id: btn.dataset.admToggle,
+                enabled: btn.dataset.admEn === 'true',
+              });
+              loadAdminKeyConsole();
+              auth.showToast('金鑰狀態已更新');
+            } catch (e) {
+              auth.showToast(e.message, true);
+            }
+          });
+        });
+
+        keysTbody.querySelectorAll('[data-adm-del]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            if (!confirm('確定要永久刪除此金鑰紀錄嗎？')) return;
+            try {
+              await auth.apiCall({ action: 'delete_access_key', id: btn.dataset.admDel });
+              loadAdminKeyConsole();
+              auth.showToast('已刪除金鑰');
+            } catch (e) {
+              auth.showToast(e.message, true);
+            }
+          });
+        });
+      }
+
+      if (logsTbody) {
+        logsTbody.innerHTML = logs
+          .map(
+            (l) => `<tr>
+            <td class="p-2 font-mono text-slate-500 whitespace-nowrap">${esc(auth.twFull(l.created_at))}</td>
+            <td class="p-2 font-bold text-navy">${esc(l.actor_label)}</td>
+            <td class="p-2"><span class="px-1.5 py-0.5 rounded bg-slate-100 font-mono font-bold text-royal">${esc(l.action)}</span></td>
+            <td class="p-2 text-slate-600">${esc(l.target || '—')}</td>
+          </tr>`
+          )
+          .join('');
+      }
+    } catch (err) {
+      if (keysTbody) keysTbody.innerHTML = `<tr><td colspan="7" class="p-4 text-red-600 font-bold">載入失敗：${esc(err.message)}</td></tr>`;
+    }
+  }
+  window.__refreshAdminKeyConsole = loadAdminKeyConsole;
+
+  // ==================== 5. 10-20MW FINANCIAL SIMULATOR ====================
+  function runSimulator() {
+    const cap = Number(document.getElementById('simCap')?.value || 15000);
+    const fitPct = Number(document.getElementById('simFit')?.value || 3);
+    const extraWan = Number(document.getElementById('simExtra')?.value || 4000);
+    const modWan = Number(document.getElementById('simMod')?.value || 0);
+    const delayDays = Number(document.getElementById('simDelay')?.value || 0);
+
+    document.getElementById('simCapVal').textContent = `${cap.toLocaleString()} kW`;
+    document.getElementById('simFitVal').textContent = `${fitPct.toFixed(1)}%`;
+    document.getElementById('simExtraVal').textContent = `${extraWan.toLocaleString()} 萬元`;
+    document.getElementById('simModVal').textContent = `${modWan.toLocaleString()} 萬元`;
+    document.getElementById('simDelayVal').textContent = `${delayDays} 天`;
+
+    const baseRevWan = 79000; // 7.9 億 = 79,000 萬
+    const rawScaledRevWan = (cap * 3.95); // 39,500 元/kW = 3.95 萬/kW
+    const fitLossWan = Math.round(rawScaledRevWan * (fitPct / 100));
+    const adjRevWan = rawScaledRevWan - fitLossWan;
+
+    // 7,400 萬剛性固定成本（外線4000+申設1500+睦鄰1900）不隨容量縮水之超額攤提
+    const fixedPoolWan = 7400;
+    const unabsorbedFixedWan = Math.round(fixedPoolWan * (1 - cap / 20000));
+
+    // 逾期違約金：每日千分之一，上限 10%
+    const delayPenaltyWan = Math.round(adjRevWan * Math.min(0.10, delayDays * 0.001));
+
+    const totalErosionWan = unabsorbedFixedWan + fitLossWan + extraWan + modWan + delayPenaltyWan;
+    const erosionRatio = adjRevWan > 0 ? ((totalErosionWan / adjRevWan) * 100).toFixed(1) : '0.0';
+
+    // 為抵銷固定成本失衡與追加成本，第 14 條需調升之保本單價
+    const neededUnitPrice = Math.round(39500 + ((unabsorbedFixedWan + extraWan) * 10000) / cap);
+
+    document.getElementById('outRev').textContent = `${(adjRevWan / 10000).toFixed(2)} 億`;
+    document.getElementById('outRevSub').textContent = `未扣 FIT 前 ${(rawScaledRevWan / 10000).toFixed(2)} 億`;
+    document.getElementById('outErosion').textContent = `-${totalErosionWan.toLocaleString()} 萬`;
+    document.getElementById('outErosionPct').textContent = `佔調整後營收 ${erosionRatio}%`;
+    document.getElementById('outFixedLoss').textContent = `-${unabsorbedFixedWan.toLocaleString()} 萬`;
+    document.getElementById('outTargetPrice').textContent = `${neededUnitPrice.toLocaleString()} 元`;
+
+    const alertBox = document.getElementById('simAlertBox');
+    if (totalErosionWan >= 5000) {
+      alertBox.className = 'p-3.5 rounded-xl bg-red-50 border-l-4 border-red-600 text-xs text-red-900 font-semibold leading-relaxed';
+      alertBox.innerHTML = `🚨 <strong>總監紅色虧損警報：</strong>於 ${cap.toLocaleString()} kW 規模下，直接毛利侵蝕高達 <strong>${totalErosionWan.toLocaleString()} 萬元（佔營收 ${erosionRatio}%）</strong>！原 39,500 元/kW 單價已嚴重失衡，必須依第 14 條將單價重議至 <strong>${neededUnitPrice.toLocaleString()} 元/kW</strong>（或將 5,500 萬外線＋申設改為實支另計），否則應評估啟動第 23/25 條止損退場！`;
+    } else {
+      alertBox.className = 'p-3.5 rounded-xl bg-amber-50 border-l-4 border-amber-500 text-xs text-amber-900 font-semibold leading-relaxed';
+      alertBox.innerHTML = `⚠️ <strong>總監黃色列管提示：</strong>直接毛利受影響約 <strong>${totalErosionWan.toLocaleString()} 萬元（${erosionRatio}%）</strong>，務必完成本週展延存證鎖死 FIT 免扣與 0 逾期罰款，並排除 SUS316 升級以守住專案目標毛利。`;
+    }
+
+    const rows = [
+      { name: '縮容導致之合約總營收減少（相對 7.9 億基準）', val: Math.round(rawScaledRevWan - baseRevWan), note: cap < 20000 ? '須同步改為 4 案分期請款' : '維持原規模' },
+      { name: '7,400 萬剛性固定成本未隨容量縮減之超額攤提', val: -unabsorbedFixedWan, note: unabsorbedFixedWan > 0 ? '🚨 須依第 14 條重議單價或外線另計' : '✅ 無超額攤提' },
+      { name: `FIT 跨年調降連動扣減（假設調降 ${fitPct.toFixed(1)}%）`, val: -fitLossWan, note: fitLossWan > 0 ? '⚠️ 本週發函主張第 2.1(1) 條不可歸責免扣' : '✅ 已鎖定免扣價' },
+      { name: '改圖／二階評選／基樁 D400／候鳥停工調度追加', val: -extraWan, note: extraWan > 2000 ? '⚠️ 趁農容聯審鎖定 D300、42.5m/s 與排除 SUS316' : '✅ 風險受控' },
+      { name: '模組／逆變器採購歸屬爭議敞口', val: -modWan, note: modWan > 0 ? '🚨 致命敞口！須立刻調閱 V6 底稿鎖定甲供' : '✅ 確認甲供無敞口' },
+      { name: `遲延完工違約金（${delayDays} 天，每日 1/1000 上限 10%）`, val: -delayPenaltyWan, note: delayPenaltyWan > 0 ? '🚨 立即發函封鎖第 24.3/24.4 條罰則' : '✅ 不可歸責展延免罰' },
+    ];
+
+    document.getElementById('simBreakdownTbody').innerHTML = rows
+      .map(
+        (r) => `<tr>
+        <td class="p-2.5 font-semibold text-slate-800">${esc(r.name)}</td>
+        <td class="p-2.5 text-right font-mono font-black ${r.val < 0 ? 'text-red-700' : 'text-emerald-700'}">${r.val.toLocaleString()} 萬</td>
+        <td class="p-2.5 text-slate-600 font-medium">${esc(r.note)}</td>
+      </tr>`
+      )
+      .join('');
+  }
+
+  // ==================== 6. 18 LAND PARCELS EXPLORER ====================
+  function renderParcels(filterMode = 'all') {
+    const tbody = document.getElementById('parcelsTbody');
+    const stats = document.getElementById('parcelStatsBar');
+    if (!tbody || !hubData) return;
+
+    const list = hubData.parcels.filter((p) => {
+      if (filterMode === 'soc1') return p.issues.includes('社1');
+      if (filterMode === 'unused') return p.nlsc_use.includes('未使用地');
+      if (filterMode === 'clean13') return !p.issues.includes('社1');
+      return true;
+    });
+
+    const sumM2 = list.reduce((acc, p) => acc + p.area_m2, 0);
+    if (stats) {
+      stats.textContent = `目前顯示：${list.length} 筆地號 ｜ 合計面積：${sumM2.toLocaleString()} m²（${(sumM2 / 10000).toFixed(4)} 公頃，佔全案 ${((sumM2 / 155110) * 100).toFixed(1)}%）`;
+    }
+
+    tbody.innerHTML = list
+      .map((p) => {
+        const rowBg = p.status === 'danger' ? 'bg-red-50/50' : p.status === 'warning' ? 'bg-amber-50/40' : 'bg-white';
+        return `<tr data-lot-row="${esc(p.lot)}" class="${rowBg} hover:bg-sky-50/60 transition">
+          <td class="p-2.5 font-mono text-slate-500">${esc(p.seq)}</td>
+          <td class="p-2.5 font-mono font-black text-navy">${esc(p.lot)}</td>
+          <td class="p-2.5 text-right font-mono font-bold">${p.area_m2.toLocaleString()}</td>
+          <td class="p-2.5 text-slate-600">${esc(p.zone)}</td>
+          <td class="p-2.5 font-bold ${p.nlsc_use.includes('未使用地') ? 'text-amber-800' : 'text-slate-700'}">${esc(p.nlsc_use)}</td>
+          <td class="p-2.5 text-slate-700">${esc(p.sfea)}</td>
+          <td class="p-2.5 font-bold ${p.issues.includes('社1') ? 'text-red-700' : 'text-royal'}">${esc(p.issues)}</td>
+          <td class="p-2.5 font-medium text-slate-800">${esc(p.warning)}</td>
+        </tr>`;
+      })
+      .join('');
+  }
+
+  // ==================== EVENT BINDINGS ====================
+  function bindPortalEvents() {
+    // Stage filters
+    document.querySelectorAll('.stage-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeStageFilter = btn.dataset.stage;
+        document.querySelectorAll('.stage-btn').forEach((b) => {
+          b.className = 'stage-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100';
+        });
+        btn.className = 'stage-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-navy text-white';
+        renderMeetings(activeStageFilter);
+      });
+    });
+
+    // Tracker tabs
+    document.querySelectorAll('.tracker-tab').forEach((tab) => {
+      tab.addEventListener('click', () => switchTrackerTab(tab.dataset.tab));
+    });
+
+    // Action filters & CSV export
+    document.getElementById('filterActionPriority')?.addEventListener('change', renderActions);
+    document.getElementById('filterActionStatus')?.addEventListener('change', renderActions);
+
+    document.getElementById('btnToggleNewActionForm')?.addEventListener('click', () => {
+      document.getElementById('newActionForm')?.classList.toggle('hidden');
+    });
+    document.getElementById('btnCancelNewAction')?.addEventListener('click', () => {
+      document.getElementById('newActionForm')?.classList.add('hidden');
+    });
+
+    document.getElementById('newActionForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nextNum = actionsList.length + 1;
+      const actionKey = `A${String(nextNum).padStart(2, '0')}`;
+      const payload = {
+        project_slug: PROJECT_SLUG,
+        action_key: actionKey,
+        priority: document.getElementById('newActPriority').value,
+        category: document.getElementById('newActCategory').value.trim(),
+        assignee: document.getElementById('newActAssignee').value.trim(),
+        due_date: document.getElementById('newActDue').value || null,
+        title: document.getElementById('newActTitle').value.trim(),
+        exposure_ntd: document.getElementById('newActExposure').value.trim(),
+        description: document.getElementById('newActDesc').value.trim(),
+        status: 'todo',
+        completed: false,
+        sort_order: nextNum * 10,
+        updated_by_label: auth.keyLabel,
+      };
+      const { data, error } = await auth.sb.from('ls_dd_actions').insert(payload).select().single();
+      if (error) {
+        auth.showToast('新增失敗：' + error.message, true);
+      } else {
+        actionsList.push(data);
+        e.target.reset();
+        document.getElementById('newActionForm')?.classList.add('hidden');
+        renderActions();
+        auth.showToast(`已新增行動方案 ${actionKey}！`);
+      }
+    });
+
+    document.getElementById('btnExportActionsCsv')?.addEventListener('click', () => {
+      const headers = ['代號', '優先級', '組別', '標題', '狀態', '負責人', '期限', '條款依據', '風險敞口', '進度備註'];
+      const lines = [headers.join(',')];
+      actionsList.forEach((a) => {
+        const cols = [
+          a.action_key,
+          a.priority,
+          a.category,
+          a.title,
+          a.completed ? '已完成' : a.status,
+          a.assignee || '',
+          a.due_date || '',
+          a.clause_ref || '',
+          a.exposure_ntd || '',
+          a.evidence_note || '',
+        ].map((v) => `"${String(v).replace(/"/g, '""')}"`);
+        lines.push(cols.join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `台南麗升20MW_決策行動方案追蹤_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+    });
+
+    // Audit Note form
+    document.getElementById('auditNoteForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const slideVal = document.getElementById('noteSlide').value;
+      const payload = {
+        project_slug: PROJECT_SLUG,
+        meeting_id: 'M01',
+        category: document.getElementById('noteCat').value,
+        severity: document.getElementById('noteSev').value,
+        slide_no: slideVal ? parseInt(slideVal, 10) : null,
+        title: document.getElementById('noteTitle').value.trim(),
+        content: document.getElementById('noteContent').value.trim(),
+        author_label: auth.keyLabel,
+      };
+      const { data, error } = await auth.sb.from('ls_dd_notes').insert(payload).select().single();
+      if (error) {
+        auth.showToast('儲存失敗：' + error.message, true);
+      } else {
+        notesList.unshift(data);
+        e.target.reset();
+        renderNotes();
+        auth.showToast('已寫入雲端稽核日誌！');
+      }
+    });
+
+    // Issue new 60-day key form
+    document.getElementById('issueKeyForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('admIssueBtn');
+      const box = document.getElementById('admKeyReceipt');
+      btn.disabled = true;
+      try {
+        const res = await auth.apiCall({
+          action: 'create_access_key',
+          label: document.getElementById('admKeyLabel').value.trim(),
+          department: document.getElementById('admKeyDept').value.trim(),
+          scope: document.getElementById('admKeyScope').value,
+          expires_days: Number(document.getElementById('admKeyDays').value || 60),
+          raw_key: document.getElementById('admKeyCustom').value.trim(),
+        });
+        if (box) {
+          box.innerHTML = `
+            <div class="font-black">✅ 已簽發新 60 天存取金鑰（僅顯示一次，請立即複製交付）：</div>
+            <div class="p-2 bg-white border border-emerald-500 rounded font-mono text-sm font-black select-all">${esc(res.plaintext_key)}</div>
+            <div>標籤：${esc(res.key.label)}（${esc(res.key.scope.toUpperCase())}） · 60 天到期日：${esc(auth.twDate(res.key.expires_at))}</div>
+          `;
+          box.classList.remove('hidden');
+        }
+        e.target.reset();
+        document.getElementById('admKeyDept').value = '複合光伏事業部';
+        document.getElementById('admKeyDays').value = '60';
+        loadAdminKeyConsole();
+        auth.showToast('已成功簽發新 60 天金鑰！');
+      } catch (err) {
+        auth.showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    document.getElementById('btnRefreshAdminKeys')?.addEventListener('click', loadAdminKeyConsole);
+
+    // Add Meeting Modal
+    const mtgModal = document.getElementById('addMeetingModal');
+    document.getElementById('openAddMeetingBtn')?.addEventListener('click', () => mtgModal?.classList.remove('hidden'));
+    document.getElementById('closeAddMeetingBtn')?.addEventListener('click', () => mtgModal?.classList.add('hidden'));
+    document.getElementById('addMeetingForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('mtgId').value.trim().toUpperCase();
+      const url = document.getElementById('mtgUrl').value.trim();
+      const hl = document
+        .getElementById('mtgHighlights')
+        .value.split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const payload = {
+        id,
+        project_slug: PROJECT_SLUG,
+        stage: document.getElementById('mtgStage').value,
+        meeting_date: document.getElementById('mtgDate').value.trim(),
+        title: document.getElementById('mtgTitle').value.trim(),
+        subtitle: document.getElementById('mtgSubtitle').value.trim(),
+        verdict: document.getElementById('mtgVerdict').value.trim(),
+        status: url ? 'ready' : 'in_prep',
+        deck_url: url,
+        highlights: hl.length ? hl : ['已登錄於決策追蹤平台'],
+        tags: [id, '複合光伏'],
+        sort_order: meetingsList.length + 1,
+      };
+      const { error } = await auth.sb.from('ls_dd_meetings').upsert(payload, { onConflict: 'id' });
+      if (error) {
+        auth.showToast('登錄會議失敗：' + error.message, true);
+      } else {
+        await syncAllFromSupabase();
+        mtgModal?.classList.add('hidden');
+        e.target.reset();
+        auth.showToast(`已成功掛載／更新會議 ${id}！`);
+      }
+    });
+
+    // Inline & Modal Search
+    const inlineInput = document.getElementById('inlineSearchInput');
+    const inlineRes = document.getElementById('inlineSearchResults');
+    const clearBtn = document.getElementById('clearSearchBtn');
+    const countBadge = document.getElementById('searchCountBadge');
+
+    function triggerInlineSearch(v) {
+      const q = v.trim();
+      clearBtn?.classList.toggle('hidden', !q);
+      if (!q) {
+        inlineRes?.classList.add('hidden');
+        if (countBadge) countBadge.textContent = '';
+        return;
+      }
+      inlineRes?.classList.remove('hidden');
+      const n = renderSearchHits(inlineRes, q);
+      if (countBadge) countBadge.textContent = `找到 ${n} 筆精準結果`;
+    }
+
+    inlineInput?.addEventListener('input', (e) => triggerInlineSearch(e.target.value));
+    clearBtn?.addEventListener('click', () => {
+      inlineInput.value = '';
+      triggerInlineSearch('');
+      inlineInput.focus();
+    });
+    document.querySelectorAll('.hot-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        inlineInput.value = chip.textContent;
+        triggerInlineSearch(chip.textContent);
+      });
+    });
+
+    const searchModal = document.getElementById('searchModal');
+    const modalInput = document.getElementById('modalSearchInput');
+    const modalResults = document.getElementById('modalSearchResults');
+    const closeSearch = () => searchModal?.classList.add('hidden');
+
+    document.getElementById('openSearchModalBtn')?.addEventListener('click', () => {
+      searchModal?.classList.remove('hidden');
+      modalInput?.focus();
+    });
+    document.getElementById('closeSearchModalBtn')?.addEventListener('click', closeSearch);
+    searchModal?.addEventListener('click', (e) => {
+      if (e.target === searchModal) closeSearch();
+    });
+    modalInput?.addEventListener('input', (e) => renderSearchHits(modalResults, e.target.value, closeSearch));
+
+    document.addEventListener('keydown', (e) => {
+      if (!auth.unlocked) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchModal?.classList.remove('hidden');
+        modalInput?.focus();
+      } else if (e.key === 'Escape') {
+        closeSearch();
+        auth.closeRotateModal();
+        mtgModal?.classList.add('hidden');
+      }
+    });
+
+    // Simulator sliders & presets
+    ['simCap', 'simFit', 'simExtra', 'simMod', 'simDelay'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', runSimulator);
+    });
+    document.querySelectorAll('.sim-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [c, f, ex, m, d] = btn.dataset.simPreset.split(',').map(Number);
+        document.getElementById('simCap').value = c;
+        document.getElementById('simFit').value = f;
+        document.getElementById('simExtra').value = ex;
+        document.getElementById('simMod').value = m;
+        document.getElementById('simDelay').value = d;
+        runSimulator();
+      });
+    });
+
+    // Parcel filters
+    document.querySelectorAll('.pf-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pf-btn').forEach((b) => {
+          b.className = 'pf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100';
+        });
+        btn.className = 'pf-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-navy text-white';
+        renderParcels(btn.dataset.pf);
+      });
+    });
+  }
+
+  auth.onReady(() => startPortal());
+  auth.boot();
+})();
