@@ -1,19 +1,23 @@
 /**
  * 進金生能源 6692｜決策暨行動方案追蹤平台
- * Google 帳號 OAuth 登入與角色權限核心 (LSDDAuth)
+ * Google 帳號登入與角色權限核心 (LSDDAuth)
+ * 認證方式：Google Identity Services (GIS) ID Token + Supabase signInWithIdToken（免 OAuth Secret）
  * 身分分級：管理者 (admin — David) vs 團隊使用者 (user)
- * 安全原則：前端僅含公開 SUPABASE_URL 與 Publishable Key，全由 Supabase Auth + PostgreSQL RLS 控管
+ * 安全原則：前端僅含公開 SUPABASE_URL、Publishable Key 與公開 GOOGLE_CLIENT_ID，全由 Supabase Auth + PostgreSQL RLS 控管
  */
 (function (root) {
   'use strict';
 
   const SB_URL = 'https://cowljafosekwvxithwjd.supabase.co';
   const SB_PUB_KEY = 'sb_publishable_YP57cbbDJSP7-PvBgtKivA_25uDcp5n';
+  const GOOGLE_CLIENT_ID = '383996846126-nnif0oek12u5iat0j61tst9hfsulv2t4.apps.googleusercontent.com';
 
   const ROLE_LABELS = {
     admin: '👑 管理者 (ADMIN)',
     user: '👤 團隊使用者 (USER)',
   };
+
+  let currentRawNonce = '';
 
   const esc = (s) =>
     String(s ?? '').replace(/[&<>"']/g, (c) => ({
@@ -64,6 +68,30 @@
     showToast._t = setTimeout(() => {
       el.hidden = true;
     }, 4200);
+  }
+
+  async function generateNoncePair() {
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    const rawNonce = btoa(String.fromCharCode(...bytes))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+    const encoded = new TextEncoder().encode(rawNonce);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', encoded);
+    const hashedNonce = Array.from(new Uint8Array(hashBuffer))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+    return { rawNonce, hashedNonce };
+  }
+
+  function ensureGisScript() {
+    if (document.querySelector('script[src*="accounts.google.com/gsi/client"]')) return;
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.defer = true;
+    document.head.appendChild(s);
   }
 
   const sbClient = window.supabase
@@ -117,8 +145,92 @@
         errBox.textContent = errMsg || '';
         errBox.classList.toggle('hidden', !errMsg);
       }
-      const btn = document.getElementById('btnGoogleSignIn');
-      if (btn) btn.disabled = false;
+      this.initGoogleIdentityButton(0);
+    },
+
+    async initGoogleIdentityButton(attempt = 0) {
+      ensureGisScript();
+      const container = document.getElementById('googleSignInContainer');
+      const fallbackBtn = document.getElementById('btnGoogleSignIn');
+      if (!container) return;
+
+      if (!window.google?.accounts?.id) {
+        if (attempt < 40) {
+          setTimeout(() => this.initGoogleIdentityButton(attempt + 1), 200);
+        } else if (fallbackBtn) {
+          fallbackBtn.classList.remove('hidden');
+          fallbackBtn.disabled = false;
+        }
+        return;
+      }
+
+      if (fallbackBtn) fallbackBtn.classList.add('hidden');
+
+      try {
+        const { rawNonce, hashedNonce } = await generateNoncePair();
+        currentRawNonce = rawNonce;
+
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: (resp) => this.handleGoogleCredentialResponse(resp),
+          nonce: hashedNonce,
+          use_fedcm_for_prompt: true,
+        });
+
+        container.innerHTML = '';
+        window.google.accounts.id.renderButton(container, {
+          theme: 'outline',
+          size: 'large',
+          type: 'standard',
+          shape: 'rectangular',
+          text: 'signin_with',
+          width: 340,
+          locale: 'zh_TW',
+        });
+      } catch (err) {
+        console.error('GIS init failed:', err);
+        if (fallbackBtn) {
+          fallbackBtn.classList.remove('hidden');
+          fallbackBtn.disabled = false;
+        }
+      }
+    },
+
+    async handleGoogleCredentialResponse(response) {
+      const errBox = document.getElementById('gateErrorMsg');
+      const statusHint = document.getElementById('gateCheckingHint');
+      if (errBox) errBox.classList.add('hidden');
+
+      if (!response?.credential) {
+        this.showGate('未取得 Google 登入憑證，請再試一次。');
+        return;
+      }
+
+      if (statusHint) {
+        statusHint.textContent = '⏳ 正在驗證 Google 身分憑證與角色權限…';
+        statusHint.classList.remove('hidden');
+      }
+
+      try {
+        const { data, error } = await this.sb.auth.signInWithIdToken({
+          provider: 'google',
+          token: response.credential,
+          nonce: currentRawNonce,
+        });
+        if (error) {
+          this.showGate('Google 登入驗證失敗：' + error.message);
+          return;
+        }
+        if (data?.session) {
+          await this.completeGoogleUnlock(data.session);
+        } else {
+          this.showGate('登入後未取得有效工作階段，請再試一次。');
+        }
+      } catch (err) {
+        this.showGate('Google 登入發生錯誤：' + (err.message || '請稍後再試'));
+      } finally {
+        if (statusHint) statusHint.classList.add('hidden');
+      }
     },
 
     updateUserUI() {
@@ -187,15 +299,8 @@
         document.getElementById('authGateOverlay')?.classList.add('hidden');
         document.getElementById('protectedAppRoot')?.classList.remove('hidden');
 
-        // Clean OAuth hash/code from URL without losing #slide-N or #section
-        if (window.location.hash.includes('access_token=') || window.location.search.includes('code=')) {
-          const cleanUrl = window.location.origin + window.location.pathname;
-          window.history.replaceState(null, '', cleanUrl);
-        }
-
         this.updateUserUI();
 
-        // Load latest notice from ls_dd_portal_config if present
         try {
           const { data: cfg } = await this.sb
             .from('ls_dd_portal_config')
@@ -222,30 +327,6 @@
       }
     },
 
-    async signInWithGoogle() {
-      if (!this.sb) {
-        this.showGate('Supabase 客戶端載入失敗，請重新整理頁面。');
-        return;
-      }
-      const btn = document.getElementById('btnGoogleSignIn');
-      const errBox = document.getElementById('gateErrorMsg');
-      if (btn) btn.disabled = true;
-      if (errBox) errBox.classList.add('hidden');
-
-      const redirectTo = window.location.origin + window.location.pathname;
-      const { error } = await this.sb.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo,
-          queryParams: { prompt: 'select_account' },
-        },
-      });
-      if (error) {
-        if (btn) btn.disabled = false;
-        this.showGate('啟動 Google 登入失敗：' + error.message);
-      }
-    },
-
     async lockAndLogout() {
       try {
         if (this.sb) await this.sb.auth.signOut({ scope: 'local' });
@@ -257,6 +338,7 @@
 
     async boot() {
       this.bindCommonEvents();
+      ensureGisScript();
       if (!this.sb) {
         this.showGate('無法初始化 Supabase 驗證模組。');
         return false;
@@ -284,7 +366,11 @@
     bindCommonEvents() {
       if (this._bound) return;
       this._bound = true;
-      document.getElementById('btnGoogleSignIn')?.addEventListener('click', () => this.signInWithGoogle());
+      document.getElementById('btnGoogleSignIn')?.addEventListener('click', () => {
+        const errBox = document.getElementById('gateErrorMsg');
+        if (errBox) errBox.classList.add('hidden');
+        this.initGoogleIdentityButton(0);
+      });
       document.getElementById('btnLockLogout')?.addEventListener('click', () => this.lockAndLogout());
 
       if (this.sb) {
