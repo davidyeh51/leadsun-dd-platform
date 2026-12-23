@@ -1,6 +1,57 @@
 [
   {
     "type": "slide",
+    "meetingId": "W01",
+    "slideNo": 1,
+    "section": "董總週會・現況",
+    "archetype": "3頁精要",
+    "title": "【現況】麗升七股案完工 0%、淨墊款 1,167 萬，實際簽約日 2025/02/08（18 個月已過）",
+    "snippet": "每週一管理週會董總報告第 1 頁：合約 7.9 億完工 0%、預付 1,957 萬淨墊 1,167 萬、併網最快 2029/01 勿列 2027 營收。",
+    "keywords": [
+      "董總",
+      "管理週會",
+      "週會",
+      "現況",
+      "3頁"
+    ],
+    "url": "decks/weekly-board-brief.html#slide-1"
+  },
+  {
+    "type": "slide",
+    "meetingId": "W01",
+    "slideNo": 2,
+    "section": "董總週會・風險",
+    "archetype": "2×2風險矩陣",
+    "title": "【風險】四大關鍵風險：15.5 ha 環評門檻、2.0 億先墊缺口、1,957 萬分包曝險與毛利跌至 4–7%",
+    "snippet": "每週一管理週會董總報告第 2 頁：環評第 17 條、先墊 2.0 億與台南 105 案廢止 55 案、抗風毛利跌至 4–7%、模組 1.5–2.2 億與環社自評表不實。",
+    "keywords": [
+      "董總",
+      "管理週會",
+      "風險",
+      "環評",
+      "2億"
+    ],
+    "url": "decks/weekly-board-brief.html#slide-2"
+  },
+  {
+    "type": "slide",
+    "meetingId": "W01",
+    "slideNo": 3,
+    "section": "董總週會・下一步",
+    "archetype": "三道鐵門與請示",
+    "title": "【下一步】12/28 寄二次展延函、1/15 算清分包曝險、1/29 依四條件決定簽或退（請示董總核定 3 事項）",
+    "snippet": "每週一管理週會董總報告第 3 頁：指派專責法務窗口、授權 12/24 停用自評表與 12/28 寄函、確立 1/29 停損授權。",
+    "keywords": [
+      "董總",
+      "管理週會",
+      "下一步",
+      "請示",
+      "核決"
+    ],
+    "url": "decks/weekly-board-brief.html#slide-3"
+  },
+  {
+    "type": "slide",
     "meetingId": "M02",
     "slideNo": 1,
     "section": "M02 封面與總結論",

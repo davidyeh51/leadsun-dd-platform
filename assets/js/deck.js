@@ -198,8 +198,10 @@
       });
     }
 
-    // 10-Minute Executive Briefing Timer (600s)
-    let secondsLeft = 600;
+    // Configurable Executive Briefing Timer (defaults to 600s, supports data-duration-sec e.g. 180s for 3-min Board brief)
+    const defaultSec = Number(document.body.dataset.durationSec || 600);
+    const defaultMinLabel = Math.round(defaultSec / 60);
+    let secondsLeft = defaultSec;
     let timerHandle = null;
     const timerEl = document.getElementById('timerPill');
     function renderTimer() {
@@ -208,8 +210,8 @@
       const abs = Math.abs(secondsLeft);
       const m = String(Math.floor(abs / 60)).padStart(2, '0');
       const s = String(abs % 60).padStart(2, '0');
-      timerEl.textContent = (timerHandle ? '⏱ ' : '▶ 10分鐘計時 ') + (neg ? '-' : '') + `${m}:${s}`;
-      timerEl.classList.toggle('warning', secondsLeft <= 120 && secondsLeft >= 0);
+      timerEl.textContent = (timerHandle ? '⏱ ' : `▶ ${defaultMinLabel}分鐘計時 `) + (neg ? '-' : '') + `${m}:${s}`;
+      timerEl.classList.toggle('warning', secondsLeft <= Math.min(120, Math.round(defaultSec * 0.3)) && secondsLeft >= 0);
       timerEl.classList.toggle('overtime', secondsLeft < 0);
     }
     function toggleTimer() {
@@ -229,7 +231,7 @@
       timerEl.addEventListener('dblclick', () => {
         clearInterval(timerHandle);
         timerHandle = null;
-        secondsLeft = 600;
+        secondsLeft = defaultSec;
         renderTimer();
       });
       renderTimer();
