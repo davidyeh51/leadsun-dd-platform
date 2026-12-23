@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>M02｜麗升七股室內漁電・盡職調查暨交接會議綜合報告（2026/12/23）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="../assets/css/deck.css">
+</head>
+<body>
+
+  <!-- ==================== GOOGLE ACCOUNT AUTH GATE ==================== -->
+  <div id="authGateOverlay" class="fixed inset-0 z-50 bg-[#04131F] text-white flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#081F33] border border-sky-400/25 rounded-2xl shadow-2xl p-6 space-y-5">
+      <div class="flex items-center gap-3 border-b border-white/10 pb-4">
+        <div class="w-10 h-10 rounded-xl bg-sky-500 text-[#051C2C] font-black flex items-center justify-center text-sm">6692</div>
+        <div>
+          <div class="text-xs font-bold text-sky-400">第 30 條保密文件・Google 帳號權限門禁</div>
+          <h1 class="text-base font-extrabold text-white">M02 12/23 盡職調查暨交接會議綜合簡報</h1>
+        </div>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        本簡報含 2026/12/23 最新交接會議紀要、簽約日 2025/02/08 六大勘誤、1,957 萬預付款與分包曝險、環評第 17 條門檻及 1/29 停損條件，請使用授權 <strong>Google 帳號</strong> 登入檢視。
+      </p>
+      <div id="gateCheckingHint" class="hidden text-xs text-sky-300 font-semibold">⏳ 正在驗證 Google 帳號與權限狀態…</div>
+      <div id="gateErrorMsg" class="hidden p-2.5 rounded-lg bg-red-950/80 border border-red-500/50 text-xs text-red-200 font-semibold"></div>
+      <button id="btnGoogleSignIn" type="button"
+        class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-[#051C2C] font-black text-sm flex items-center justify-center gap-2.5 shadow-lg transition">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        <span>使用 Google 帳號登入檢視簡報</span>
+      </button>
+      <div class="pt-2 border-t border-white/10 flex justify-between text-[11px] text-slate-400">
+        <span>管理者：David ｜ 其他成員：一般使用者</span>
+        <a href="../index.html" class="text-sky-400 hover:underline font-bold">← 返回決策追蹤平台</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PROTECTED DECK VIEWER ==================== -->
+  <div id="protectedAppRoot" class="hidden">
+    <header class="deck-topbar">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="../index.html" class="deck-btn">← 決策追蹤平台</a>
+        <span class="text-xs font-extrabold text-white truncate hidden md:inline">M02｜麗升七股室內漁電・盡職調查暨交接會議綜合報告（2026/12/23・12 頁）</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="timerPill" class="timer-pill" title="點擊開始/暫停 10 分鐘計時；雙擊重設">▶ 10分鐘計時 10:00</span>
+        <button id="btnPrev" class="deck-btn" title="上一頁 (←)">◀</button>
+        <span id="slideCounter" class="text-xs font-extrabold px-2 font-mono text-sky-300">01 / 12</span>
+        <button id="btnNext" class="deck-btn" title="下一頁 (→)">▶</button>
+        <button id="btnOverview" class="deck-btn" title="12頁總覽 (G)">☷ 總覽</button>
+        <button id="btnDeckMap" class="deck-btn" style="border-color:rgba(16,185,129,0.5);color:#6EE7B7;" title="開啟 Google 衛星 18 筆地號實查地圖 (M)">🗺️ Google地圖</button>
+        <button id="btnSearch" class="deck-btn" title="簡報內搜尋 (Ctrl+K)">🔍 檢索</button>
+        <button id="btnNotes" class="deck-btn" title="三段式講稿 (N)">🎙 講稿</button>
+        <button id="btnPrint" class="deck-btn hidden sm:inline-flex" title="列印 / 匯出 PDF">🖨 PDF</button>
+        <button id="btnFullscreen" class="deck-btn hidden sm:inline-flex" title="全螢幕">⛶</button>
+        <span id="navRoleBadge" class="hidden lg:inline-flex px-2 py-1 rounded bg-white/10 text-amber-200 text-[11px] font-bold">Google 登入</span>
+        <button id="btnLockLogout" class="deck-btn" title="登出 Google 帳號">🔒 登出</button>
+      </div>
+    </header>
+    <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+
+    <div class="deck-workspace">
+      <div id="stageWrap" class="stage-wrap">
+        <div id="slideViewport" class="slide-viewport">
+
+          <!-- ==================== SLIDE 01: COVER ==================== -->
+          <section class="slide slide--cover active"
+            data-section="封面與一句話結論"
+            data-archetype="麥肯錫金字塔總綱"
+            data-pace="建議配速：45 秒（0:00–0:45）"
+            data-title="南區可以接協調，但不要照原條件接下時程與損益：12/28 寄二次展延函、1/15 算清分包曝險、1/29 決定簽或退"
+            data-conclusion="這份 2026 年 12 月 23 日綜合報告，整合了 12/22 北南交接會議、114/02/08 合約勘誤與董事會帳務資料。一句話結論：南區（Silvia）可以接協調，但絕不照原條件接下時程與損益——12/28 前寄出第二次展延函、1/15 前算清分包與 1,957 萬預付曝險、1/29 決定簽補充協議或協議終止。"
+            data-detail="原 11/26 報告誤把合約手寫簽約日「2/8」讀成「7/8」，實際上 18 個月終止期限 2026/08/08 形式上已過，律師原主張的 316 天展延也已在 12/20 用完。另新增環評第 17 條（15.5 ha 恐觸發環評）、環社自評表部分編造、以及董事會帳載 1,957 萬預付勞務費與兩份不明分包合約三大重大風險。"
+            data-transition="下一頁我們先完整對照 11/26 初版報告的六大勘誤，避免團隊繼續用錯誤前提與業主談判。">
+            <div>
+              <div class="flex items-center justify-between border-b border-white/15 pb-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-2.5 py-1 rounded bg-sky-400 text-[#051C2C] text-xs font-black">進金生能源 6692｜南區接管專案</span>
+                  <span class="text-xs font-bold text-sky-300 tracking-wider">台南七股麗升室內漁電（12400050）盡職調查暨交接會議綜合報告</span>
+                </div>
+                <span class="px-2.5 py-1 rounded bg-red-500/25 border border-red-400/50 text-red-200 text-xs font-extrabold">🔒 核決基準日：2026-12-23｜決策人 David</span>
+              </div>
+              <div class="text-xs font-extrabold text-amber-300 uppercase tracking-widest mb-1.5">EXECUTIVE HANDOVER SYNTHESIS &amp; STOP-LOSS DECISION</div>
+              <h1 class="text-[27px] font-black leading-snug text-white mb-2.5">
+                南區可以接協調，但不要照原條件接下時程與損益：<br>
+                <span class="text-sky-400">12/28 寄第二次展延函 ➔ 1/15 算清分包曝險 ➔ 1/29 決定簽或退</span>
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-5xl">
+                本報告整合 12/22 北南交接會議（移交人 <strong class="text-white">Wendy</strong> ➔ 南區窗口 <strong class="text-white">Silvia</strong>）、107 頁主合約（實為 <strong class="text-amber-300">2025-02-08 簽約</strong>）、市府 2026-01-15 檢還公文與董事會帳務。目前完工進度 <strong class="text-red-300">0%</strong>、已收第 1 期 790 萬、帳列預付勞務費 <strong class="text-red-300">1,957 萬（淨墊 1,167 萬）</strong>，且 18 個月期限形式上已過。
+              </p>
+            </div>
+
+            <!-- SVG 01: Three Hard Gates 12/28 -> 1/15 -> 1/29 -->
+            <div class="my-2">
+              <svg viewBox="0 0 1180 315" class="w-full h-auto">
+                <defs>
+                  <linearGradient id="m02Card" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0E3455"/><stop offset="100%" stop-color="#072036"/>
+                  </linearGradient>
+                </defs>
+                <!-- Gate 1: 12/28 -->
+                <g transform="translate(0,8)">
+                  <rect x="0" y="0" width="370" height="225" rx="12" fill="url(#m02Card)" stroke="#EF4444" stroke-width="2"/>
+                  <rect x="0" y="0" width="370" height="38" rx="12" fill="#7F1D1D"/>
+                  <text x="16" y="24" fill="#FECACA" font-size="13.5" font-weight="900">第一鐵門｜2026/12/28（一）前法務止血</text>
+                  <text x="18" y="72" fill="#FFFFFF" font-size="25" font-weight="900">寄出第二次展延函</text>
+                  <text x="18" y="100" fill="#FCA5A5" font-size="12.5" font-weight="700">• 實際簽約日 2025/02/08（18 個月 2026/08/08 已過）</text>
+                  <text x="18" y="124" fill="#CBD5E1" font-size="12.5">• 316 天展延已於 12/20 用完；改主張 2026/01/15 起</text>
+                  <text x="18" y="146" fill="#CBD5E1" font-size="12.5">  算 342 天至機關重新受理日</text>
+                  <text x="18" y="170" fill="#FDE047" font-size="12.5" font-weight="700">• 12/24 前立即停用編造之環社自評表、查清流向</text>
+                  <rect x="18" y="186" width="334" height="26" rx="6" fill="#450A0A"/>
+                  <text x="185" y="203" text-anchor="middle" fill="#FECACA" font-size="11.5" font-weight="800">同步調出 2026/02–09 北區每週進度信件防 24.4 終止</text>
+                </g>
+
+                <!-- Arrow 1 -->
+                <path d="M376 120 L398 120" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+                <polygon points="396,112 406,120 396,128" fill="#38BDF8"/>
+
+                <!-- Gate 2: 1/15 -->
+                <g transform="translate(408,8)">
+                  <rect x="0" y="0" width="370" height="225" rx="12" fill="url(#m02Card)" stroke="#F59E0B" stroke-width="2"/>
+                  <rect x="0" y="0" width="370" height="38" rx="12" fill="#78350F"/>
+                  <text x="16" y="24" fill="#FDE68A" font-size="13.5" font-weight="900">第二鐵門｜2027/01/15（五）前內部前提</text>
+                  <text x="18" y="72" fill="#FFFFFF" font-size="25" font-weight="900">算清分包與退出淨損</text>
+                  <text x="18" y="100" fill="#FCD34D" font-size="12.5" font-weight="700">• 董事會帳列預付勞務費 1,957 萬（淨墊 1,167 萬）</text>
+                  <text x="18" y="124" fill="#CBD5E1" font-size="12.5">• 調齊兩份（疑第三份）分包合約：疑為禾豐拆公司簽</text>
+                  <text x="18" y="146" fill="#CBD5E1" font-size="12.5">• 查清已付 1,957 萬明細、已發生未付、違約金上限</text>
+                  <text x="18" y="170" fill="#38BDF8" font-size="12.5" font-weight="700">• 同步函詢環保局（15.5ha 環評）與農業局（池型）</text>
+                  <rect x="18" y="186" width="334" height="26" rx="6" fill="#451A03"/>
+                  <text x="185" y="203" text-anchor="middle" fill="#FDE68A" font-size="11.5" font-weight="800">內部前提未查清，絕不與麗升簽署任何補充協議</text>
+                </g>
+
+                <!-- Arrow 2 -->
+                <path d="M784 120 L806 120" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+                <polygon points="804,112 814,120 804,128" fill="#38BDF8"/>
+
+                <!-- Gate 3: 1/29 -->
+                <g transform="translate(816,8)">
+                  <rect x="0" y="0" width="364" height="225" rx="12" fill="url(#m02Card)" stroke="#10B981" stroke-width="2"/>
+                  <rect x="0" y="0" width="364" height="38" rx="12" fill="#064E3B"/>
+                  <text x="16" y="24" fill="#A7F3D0" font-size="13.5" font-weight="900">第三鐵門｜2027/01/29（五）停損核決日</text>
+                  <text x="18" y="72" fill="#FFFFFF" font-size="25" font-weight="900">四條件全過簽／缺一退</text>
+                  <text x="18" y="100" fill="#6EE7B7" font-size="12.5" font-weight="700">① 麗升書面同意展延並確認延誤不可歸責我方</text>
+                  <text x="18" y="124" fill="#6EE7B7" font-size="12.5" font-weight="700">② 主管機關書面認定要不要做環評（第 17 條）</text>
+                  <text x="18" y="148" fill="#6EE7B7" font-size="12.5" font-weight="700">③ 模組與逆變器由麗升採購供應（1.5–2.2 億）</text>
+                  <text x="18" y="172" fill="#6EE7B7" font-size="12.5" font-weight="700">④ 養殖池與抗風差額可計價，重估毛利率 ≥ 10%</text>
+                  <rect x="18" y="186" width="328" height="26" rx="6" fill="#022C22"/>
+                  <text x="182" y="203" text-anchor="middle" fill="#A7F3D0" font-size="11.5" font-weight="800">選項 A（附條件）／B（縮容先做）／C（協議終止結算）</text>
+                </g>
+
+                <!-- Bottom Strip -->
+                <rect x="0" y="248" width="1180" height="58" rx="8" fill="#03111D" stroke="#1E3A8A" stroke-width="1.2"/>
+                <text x="18" y="271" fill="#38BDF8" font-size="12" font-weight="800">報告嚴謹性原則：</text>
+                <text x="132" y="271" fill="#E2E8F0" font-size="12">已查證事實以原文件為準；「口頭／推論／未驗證」一律標註來源，交接 20 題清單「不接受口頭說明」，全部須附原始文件或往來紀錄。</text>
+                <text x="18" y="293" fill="#FCD34D" font-size="12" font-weight="800">組織與對口現況：</text>
+                <text x="132" y="293" fill="#CBD5E1" font-size="12">南區接手窗口 Silvia｜北區移交人 Wendy｜法務窗口尚未指定（需優先補位）｜麗升商務決策層為執行長 Joyce（董事長為律師出身，文字必精準）。</text>
+              </svg>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-2">
+              <span>資料來源：20261223_麗升七股室內漁電_盡職調查暨交接會議綜合報告（2026-12-23）</span>
+              <span class="font-bold text-sky-300">M02 · SLIDE 01 / 12</span>
+            </div>
+          </section>
+
+          <!-- ==================== SLIDE 02: 6 CORRECTIONS TO 11/26 M01 ==================== -->
+          <section class="slide"
+            data-section="第 1 節｜11/26 舊報告六大勘誤"
+            data-archetype="版型 6：對立論法（舊版 vs 最新查證）"
+            data-pace="建議配速：50 秒（0:45–1:35）"
+            data-title="對 11/26 初版報告六大關鍵勘誤：簽約日實為 2025/02/08（18 個月已過）、FIT 尚無差額、SUS316 判定權在業主"
+            data-conclusion="拿到新事證後，我們第一時間修正 11/26 初版（M01）的六處關鍵誤判。最致命的是簽約日：手寫的「2」被誤讀成「7」，簽約日實為 2025 年 2 月 8 日，因此 18 個月終止期限 2026/08/08 形式上已過，並不是還剩 43 天！"
+            data-detail="另外五項勘誤同樣影響談判策略：第一，市府 2026/01/15 檢還是因為屋頂型無對應環社辦法並建議改室外型，我方可依電業登記規則第 3 條主張屋頂型免附環社；第二，2025 下半年與 2026 年 500kW 以上屋頂 FIT 均為 3.6236 元，目前無價差；第三，第 4 期真正要改的是驗收文件要求「模組」照片；第四，距海大於 2km 免 SUS316 須業主書面同意，不可單方認定；第五，7.9 億併網最快 2029 年 1 月，不可列入 2027 營收。"
+            data-transition="勘誤釐清後，下一頁檢視 12/22 北南交接會議的完整紀要與紀錄矛盾點。">
+            <div class="slide-header">
+              <div class="flex items-center justify-between mb-1">
+                <span class="slide-tag">SECTION 1｜CORRECTIONS TO 11/26 M01 REPORT</span>
+                <span class="text-xs font-bold text-slate-400">2026/12/23 最新事證校準</span>
+              </div>
+              <h2 class="action-title">對 11/26 初版報告六大關鍵勘誤：簽約日實為 2025/02/08（18 個月已過）、FIT 尚無差額、SUS316 判定權在業主</h2>
+            </div>
+
+            <div class="flex-1 overflow-hidden">
+              <table class="w-full text-xs border-collapse border border-slate-200 rounded-lg overflow-hidden">
+                <thead class="bg-[#051C2C] text-white">
+                  <tr>
+                    <th class="p-2.5 text-left w-[15%]">勘誤項目</th>
+                    <th class="p-2.5 text-left w-[26%]">11/26 舊版 (M01) 寫法</th>
+                    <th class="p-2.5 text-left w-[38%]">12/23 最新查證事實與依據</th>
+                    <th class="p-2.5 text-left w-[21%]">對談判與決策之影響</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                  <tr class="bg-red-50/70">
+                    <td class="p-2.5 font-black text-red-800">1. 簽約日與期限<br><span class="text-[10px] font-bold">（最關鍵）</span></td>
+                    <td class="p-2.5 text-slate-600">簽約日 2025-07-08；18 個月期限 2027-01-08（剩 43 天）</td>
+                    <td class="p-2.5 font-bold text-[#051C2C]">實為 <span class="text-red-700">2025-02-08</span>（手寫「2」誤讀為「7」）。三項旁證：時間軸 2025-02-08、2025-03-12 送籌設用印、2026-02-06 寄展延函。18 個月期限 <span class="text-red-700">2026-08-08 形式上已過</span>。</td>
+                    <td class="p-2.5 font-bold text-red-700">316 天展延已在 12/20 用完！必須 12/28 前寄出第二次展延函。</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-black text-[#051C2C]">2. 籌設檢還主因</td>
+                    <td class="p-2.5 text-slate-600">寫因全區落入關注減緩區遭退件</td>
+                    <td class="p-2.5 text-slate-800">市府 2026-01-15 公文指出：<strong>環社檢核只適用地面型，屋頂型無對應辦法</strong>，並建議改室外型＋附農許證明。</td>
+                    <td class="p-2.5 font-semibold text-sky-900">電業登記規則第 3 條僅要求第 29 條地面型附環社；屋頂型（第 28 條）可主張免附。</td>
+                  </tr>
+                  <tr class="bg-slate-50/60">
+                    <td class="p-2.5 font-black text-[#051C2C]">3. FIT 躉購費率</td>
+                    <td class="p-2.5 text-slate-600">擔心跨年降價觸發 114/115 年差額扣價</td>
+                    <td class="p-2.5 text-slate-800">2025 下半年與 2026 年（115 年）500 kW 以上屋頂費率均為 <strong>3.6236 元</strong>，目前<strong>無價差</strong>。</td>
+                    <td class="p-2.5 font-semibold text-emerald-800">現階段無須扣價，但須防延至 2027 年以後之費率變動風險。</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-black text-[#051C2C]">4. 付款第 4 期</td>
+                    <td class="p-2.5 text-slate-600">寫第 4 期與第 5 期違法倒置</td>
+                    <td class="p-2.5 text-slate-800">先蓋漁棚、後裝光電本就是兩階段，順序合理；<strong>真正要改的是第 4 期驗收文件要求附「模組」照片</strong>。</td>
+                    <td class="p-2.5 font-semibold text-slate-700">補充協議改為漁棚結構完工驗收文件，並同步調整前期付款比例。</td>
+                  </tr>
+                  <tr class="bg-amber-50/50">
+                    <td class="p-2.5 font-black text-amber-900">5. SUS316 升級</td>
+                    <td class="p-2.5 text-slate-600">主張距海 &gt;2 km 即可免升級 SUS316</td>
+                    <td class="p-2.5 text-slate-800">距外海 3.8 km／潟湖 2.5 km 屬實，但<strong>規範書把最終判定權交給業主</strong>。</td>
+                    <td class="p-2.5 font-bold text-amber-800">不可單方認定免升級，須於補充協議取得業主書面確認。</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-black text-[#051C2C]">6. 2027 營收影響</td>
+                    <td class="p-2.5 text-slate-600">未明確排除 7.9 億計入 2027 年營收</td>
+                    <td class="p-2.5 text-slate-800">附件 5 一階農許到併網排 <strong>667 天</strong>；即使 2027-03-31 取得容許，併網也在 <strong>2029 年 1 月</strong>。</td>
+                    <td class="p-2.5 font-bold text-red-700">7.9 億不宜列進 2027 年營收預算，避免業績預估嚴重失真。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="slide-footer">
+              <span>出處：20261223 綜合報告第 1 節「先修正 11/26 舊報告的 6 個地方」</span>
+              <span>M02 · SLIDE 02 / 12</span>
+            </div>
+          </section>
+
+          <!-- ==================== SLIDE 03: 12/22 HANDOVER MEETING & CONTRADICTIONS ==================== -->
+          <section class="slide"
+            data-section="第 2 節｜12/22 交接會議紀要與對口圖譜"
+            data-archetype="版型 3：結合論法（組織對口＋紀錄矛盾查核）"
+            data-pace="建議配速：45 秒（1:35–2:20）"
+            data-title="12/22 交接會議揭示「送件紀錄矛盾」與「分包公司異常」，且麗升商務決策須直通執行長 Joyce"
+            data-conclusion="12/22 北南交接會議由北區 Wendy 移交給南區 Silvia，盤點出三件攸關接手成敗的內部資訊：麗升的真正決策者是執行長 Joyce、2025/10/28 究竟有沒有送出農許計畫書出現紀錄矛盾、以及兩份分包合約疑由同一低資本額廠商拆公司簽署。"
+            data-detail="特別提醒兩點：第一，麗升董事長是律師出身，所有寄給麗升的展延函與補充協議文字必須極度精準，且對接應直接鎖定執行長 Joyce 談商務條件；第二，我方法務窗口尚未指定，這是目前最大的組織缺口，必須在本週立刻指派專人配合 12/28 發函。"
+            data-transition="把所有日期和公文串起來後，下一頁我們用一張整合時間軸，看清 316 天展延為何已經用完、以及 12/28 第二次展延函怎麼寫。">
+            <div class="slide-header">
+              <div class="flex items-center justify-between mb-1">
+                <span class="slide-tag">SECTION 2｜12/22 HANDOVER MEETING MINUTES &amp; COUNTERPART MAP</span>
+                <span class="text-xs font-bold text-slate-400">北區 Wendy ➔ 南區 Silvia 交接盤點</span>
+              </div>
+              <h2 class="action-title">12/22 交接會議揭示「送件紀錄矛盾」與「分包公司異常」，且麗升商務決策須直通執行長 Joyce</h2>
+            </div>
+
+            <div class="grid grid-cols-12 gap-4 flex-1">
+              <!-- Left: Counterpart Map & Governance -->
+              <div class="col-span-5 flex flex-col gap-3">
+                <div class="p-3.5 rounded-xl bg-[#051C2C] text-white space-y-2.5">
+                  <div class="text-xs font-black text-sky-300 border-b border-white/15 pb-1.5">👥 雙方組織與麗升四層對口圖譜</div>
+                  <div class="grid grid-cols-2 gap-2 text-[11.5px]">
+                    <div class="p-2 rounded bg-white/10">
+                      <div class="text-amber-300 font-black">我方（進金生）</div>
+                      <ul class="mt-1 space-y-1 text-slate-200">
+                        <li>• 決策人：<strong>David</strong></li>
+                        <li>• 南區窗口：<strong>Silvia</strong></li>
+                        <li>• 北區移交：<strong>Wendy</strong></li>
+                        <li class="text-red-300 font-bold">• 法務窗口：尚未指定！</li>
+                      </ul>
+                    </div>
+                    <div class="p-2 rounded bg-white/10">
+                      <div class="text-sky-300 font-black">業主（麗升能源）</div>
+                      <ul class="mt-1 space-y-1 text-slate-200">
+                        <li>• 董事長：<strong>律師出身</strong>（文字必精準）</li>
+                        <li>• 執行長：<strong>Joyce</strong>（商務決策）</li>
+                        <li>• 窗口：<strong>PM / Peter</strong>（執行層）</li>
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="p-2 rounded bg-amber-500/20 border border-amber-400/40 text-[11px] text-amber-200 font-semibold">
+                    ⚠️ 溝通策略：與麗升談展延、模組改甲供、價格與停損，須由主管層直接對接 <strong>Joyce</strong>，勿停留在 PM 層口頭承諾（第 26.4 條口頭無效）。
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 space-y-1.5 flex-1">
+                  <div class="text-xs font-black text-red-800">🚨 12/22 會議即時爆出之兩大合規紅旗</div>
+                  <p class="text-[11.5px] text-slate-800 leading-relaxed">
+                    <strong>1. 環社自評表疑有不實：</strong>承辦在會議中坦承表內部分內容是「自己編的」。若曾送機關或交麗升，涉偽造文書／不實陳述風險 ➔ <strong>12/24 前立即停用、查清寄送對象交法務</strong>。
+                  </p>
+                  <p class="text-[11.5px] text-slate-800 leading-relaxed">
+                    <strong>2. 養殖池型遭農業局退回：</strong>原報價 1.1 億估方形 HDPE 帆布池，但北區稱農業局不接受帆布也不接受灌水泥，須於 1/08 前向農業局書面確認可接受池型。
+                  </p>
+                </div>
+              </div>
+
+              <!-- Right: Contradictions & Unverified Items Table -->
+              <div class="col-span-7 flex flex-col gap-3">
+                <div class="border border-slate-200 rounded-xl overflow-hidden flex-1 bg-white">
+                  <div class="px-3.5 py-2 bg-slate-100 border-b border-slate-200 text-xs font-black text-[#051C2C]">
+                    📋 12/22 交接會議重點與「口頭 vs 書面」矛盾查核表（需以 20 題清單逐項索證）
+                  </div>
+                  <table class="w-full text-[11.5px] border-collapse">
+                    <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                      <tr>
+                        <th class="p-2 text-left w-[22%]">交接議題</th>
+                        <th class="p-2 text-left w-[44%]">目前掌握／紀錄矛盾</th>
+                        <th class="p-2 text-left w-[34%]">必要查證行動</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      <tr class="bg-amber-50/40">
+                        <td class="p-2 font-bold text-[#051C2C]">2025/10/28 送件矛盾</td>
+                        <td class="p-2 text-slate-700">時間軸寫 10/28 掛件；會議紀錄第 18 項寫當時只發詢問函沒有計畫書（二版 11/7 才交）。</td>
+                        <td class="p-2 font-bold text-amber-900">索取 10/28 掛號收執與一、二版農許計畫書全文。</td>
+                      </tr>
+                      <tr>
+                        <td class="p-2 font-bold text-[#051C2C]">2026/02–09 七個月空窗</td>
+                        <td class="p-2 text-slate-700">2/06 寄展延函後到 9/08 才再開會，書面紀錄出現 7 個月空窗，恐遭主張可歸責延誤。</td>
+                        <td class="p-2 font-bold text-red-700">12/28 前調出北區每週進度回報信件作為免責證據。</td>
+                      </tr>
+                      <tr class="bg-red-50/40">
+                        <td class="p-2 font-bold text-red-800">分包合約異常</td>
+                        <td class="p-2 text-slate-700">已發兩份分包（疑為禾豐，資本額低、拆 2–3 家公司簽約），且可能有第三份未揭露。</td>
+                        <td class="p-2 font-bold text-red-700">1/15 前取得所有分包正本與 1,957 萬預付對帳明細。</td>
+                      </tr>
+                      <tr>
+                        <td class="p-2 font-bold text-[#051C2C]">農許拆 4 案縮容</td>
+                        <td class="p-2 text-slate-700">拆正方、左方、右方、四方 4 案（各壓 &lt;2 ha ➔ 合計 ≤8 ha），推論最多僅放 ~14 MW / 5.5 億。</td>
+                        <td class="p-2 font-bold text-sky-900">確認 4 案各別地號面積、配置圖及合併環評風險。</td>
+                      </tr>
+                      <tr>
+                        <td class="p-2 font-bold text-[#051C2C]">40MW 放大說法</td>
+                        <td class="p-2 text-slate-700">會議提及麗升另談放大至 40MW，但現有 20MW 基礎問題（環評、模組、價差）全未解。</td>
+                        <td class="p-2 font-bold text-slate-700">嚴守紅線：20MW 四條件未解前，絕不承諾 40MW。</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>出處：20261223 綜合報告第 2 節、第 6 節風險三／六／七</span>
+              <span>M02 · SLIDE 03 / 12</span>
+            </div>
+          </section>
+
+          <!-- ==================== SLIDE 04: TIMELINE & 316-DAY EXTENSION EXPIRY SVG ==================== -->
+          <section class="slide"
+            data-section="第 3 節｜整合時間軸與展延攻防"
+            data-archetype="版型 4：連鎖論法（時間軸斷裂與第二次展延函）"
+            data-pace="建議配速：50 秒（2:20–3:10）"
+            data-title="重繪 2024/10 → 2027/01 整合時間軸：316 天展延已在 12/20 用完，必須 12/28 前寄出第二次展延函主張 342 天"
+            data-conclusion="把合約簽約日校正為 2025/02/08 後，時間軸出現致命斷裂：原本 12 個月期限是 2026/02/08、18 個月終止期限是 2026/08/08，形式上都已經過了！就算麗升接受先前律師建議的 316 天展延，12 個月期限也在 2026/12/20 到期用完，因此 12/28 前必須立刻寄出第二次展延函。"
+            data-detail="第二次展延函的新主張邏輯非常清楚：從台南市府 2026/01/15 檢還公文日起算，至主管機關重新受理之日止（截至 2026/12/23 已達 342 天），均屬非可歸責於我方之事由。同時必須附上北區 2026 年 2 月至 9 月的每週進度回報信件，封死麗升依第 24.4 條主張可歸責終止的破口。"
+            data-transition="守住 12/28 的時程防線後，下一頁我們深入拆解風險一到風險三的法規核彈——特別是從未有人問過主管機關的「環評第 17 條 10 公頃門檻」。">
+            <div class="slide-header">
+              <div class="flex items-center justify-between mb-1">
+                <span class="slide-tag">SECTION 3｜INTEGRATED TIMELINE &amp; 2ND EXTENSION LETTER</span>
+                <span class="text-xs font-bold text-red-600">🚨 316 天展延已於 2026/12/20 用完</span>
+              </div>
+              <h2 class="action-title">重繪 2024/10 → 2027/01 整合時間軸：316 天展延已在 12/20 用完，必須 12/28 前寄出第二次展延函主張 342 天</h2>
+            </div>
+
+            <!-- SVG 02: Integrated Timeline 2024/10 - 2027/01/29 -->
+            <div class="flex-1 flex flex-col justify-center">
+              <svg viewBox="0 0 1180 415" class="w-full h-auto">
+                <!-- Background bands -->
+                <rect x="10" y="10" width="1160" height="250" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+                <!-- Axis -->
+                <line x1="45" y1="140" x2="1135" y2="140" stroke="#051C2C" stroke-width="4"/>
+                <!-- 7-month gap highlight -->
+                <rect x="495" y="124" width="235" height="32" rx="6" fill="#FEE2E2" stroke="#EF4444" stroke-dasharray="5,3"/>
+                <text x="612" y="144" text-anchor="middle" fill="#991B1B" font-size="11.5" font-weight="900">⚠️ 7 個月書面空窗（須補每週回報信）</text>
+
+                <!-- Node 1: 2025/02/08 -->
+                <circle cx="95" cy="140" r="9" fill="#051C2C"/>
+                <line x1="95" y1="131" x2="95" y2="78" stroke="#051C2C" stroke-width="2"/>
+                <rect x="22" y="24" width="146" height="54" rx="7" fill="#051C2C"/>
+                <text x="95" y="45" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="900">2025/02/08</text>
+                <text x="95" y="65" text-anchor="middle" fill="#FFFFFF" font-size="11">實際簽約日（非 7/8）</text>
+
+                <!-- Node 2: 2025/03/06-12 -->
+                <circle cx="220" cy="140" r="7" fill="#1E3A8A"/>
+                <line x1="220" y1="147" x2="220" y2="195" stroke="#1E3A8A" stroke-width="1.8"/>
+                <rect x="145" y="195" width="150" height="52" rx="7" fill="#EFF6FF" stroke="#93C5FD"/>
+                <text x="220" y="215" text-anchor="middle" fill="#1E3A8A" font-size="11.5" font-weight="900">2025/03/06–12</text>
+                <text x="220" y="234" text-anchor="middle" fill="#334155" font-size="10.5">送籌設用印／台電新制</text>
+
+                <!-- Node 3: 2025/10/28 -->
+                <circle cx="345" cy="140" r="7" fill="#D97706"/>
+                <line x1="345" y1="133" x2="345" y2="78" stroke="#D97706" stroke-width="1.8"/>
+                <rect x="265" y="24" width="160" height="54" rx="7" fill="#FFFBEB" stroke="#F59E0B"/>
+                <text x="345" y="45" text-anchor="middle" fill="#92400E" font-size="11.5" font-weight="900">2025/10/28（矛盾點）</text>
+                <text x="345" y="64" text-anchor="middle" fill="#78350F" font-size="10.5">掛件 vs 僅詢問函（11/7 二版）</text>
+
+                <!-- Node 4: 2026/01/15 -->
+                <circle cx="465" cy="140" r="9" fill="#DC2626"/>
+                <line x1="465" y1="149" x2="465" y2="195" stroke="#DC2626" stroke-width="2"/>
+                <rect x="380" y="195" width="170" height="52" rx="7" fill="#FEF2F2" stroke="#EF4444"/>
+                <text x="465" y="215" text-anchor="middle" fill="#991B1B" font-size="11.5" font-weight="900">2026/01/15 市府檢還</text>
+                <text x="465" y="234" text-anchor="middle" fill="#7F1D1D" font-size="10.5">屋頂無環社辦法・2/06 展延函</text>
+
+                <!-- Node 5: 2026/08/08 -->
+                <circle cx="660" cy="140" r="9" fill="#991B1B"/>
+                <line x1="660" y1="131" x2="660" y2="78" stroke="#991B1B" stroke-width="2"/>
+                <rect x="572" y="24" width="176" height="54" rx="7" fill="#7F1D1D"/>
+                <text x="660" y="45" text-anchor="middle" fill="#FDE047" font-size="12" font-weight="900">2026/08/08（已過！）</text>
+                <text x="660" y="64" text-anchor="middle" fill="#FECACA" font-size="10.5">合約 18 個月終止紅線屆滿</text>
+
+                <!-- Node 6: 2026/12/20-23 -->
+                <circle cx="845" cy="140" r="9" fill="#DC2626"/>
+                <line x1="845" y1="149" x2="845" y2="195" stroke="#DC2626" stroke-width="2"/>
+                <rect x="755" y="195" width="180" height="52" rx="7" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+                <text x="845" y="215" text-anchor="middle" fill="#991B1B" font-size="11.5" font-weight="900">2026/12/20–23（今日）</text>
+                <text x="845" y="234" text-anchor="middle" fill="#7F1D1D" font-size="10.5">316 天展延用完・12/22 交接</text>
+
+                <!-- Node 7: 2026/12/28 -->
+                <circle cx="965" cy="140" r="9" fill="#D97706"/>
+                <line x1="965" y1="131" x2="965" y2="78" stroke="#D97706" stroke-width="2"/>
+                <rect x="880" y="24" width="170" height="54" rx="7" fill="#D97706"/>
+                <text x="965" y="45" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="900">2026/12/28（一）</text>
+                <text x="965" y="64" text-anchor="middle" fill="#FEF3C7" font-size="10.5">🚨 寄出第二次展延函(342天)</text>
+
+                <!-- Node 8: 2027/01/29 -->
+                <circle cx="1100" cy="140" r="10" fill="#059669"/>
+                <line x1="1100" y1="150" x2="1100" y2="195" stroke="#059669" stroke-width="2"/>
+                <rect x="1015" y="195" width="150" height="52" rx="7" fill="#064E3B"/>
+                <text x="1100" y="215" text-anchor="middle" fill="#A7F3D0" font-size="12" font-weight="900">2027/01/29（五）</text>
+                <text x="1100" y="234" text-anchor="middle" fill="#FFFFFF" font-size="10.5">停損決策日（簽或退）</text>
+
+                <!-- Bottom Strategy Boxes -->
+                <g transform="translate(10,275)">
+                  <rect x="0" y="0" width="570" height="128" rx="10" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.5"/>
+                  <text x="18" y="26" fill="#991B1B" font-size="13.5" font-weight="900">📌 為何 12/28 前必須寄出「第二次展延函」？</text>
+                  <text x="18" y="50" fill="#1E293B" font-size="12">1. 先前律師建議主張的 316 天展延（2025/03/06 至 2026/01/15），即使麗升</text>
+                  <text x="32" y="68" fill="#1E293B" font-size="12">書面同意，12 個月籌設期限也已於 <tspan font-weight="900" fill="#DC2626">2026/12/20–21 用完</tspan>。</text>
+                  <text x="18" y="92" fill="#1E293B" font-size="12">2. 第二次展延函主張：自 <tspan font-weight="900">2026/01/15 市府檢還日</tspan>起算至主管機關重新受理</text>
+                  <text x="32" y="110" fill="#1E293B" font-size="12">之日止（已達 <tspan font-weight="900" fill="#DC2626">342 天</tspan>），屬不可歸責我方，並要求麗升書面回覆確認。</text>
+                </g>
+
+                <g transform="translate(600,275)">
+                  <rect x="0" y="0" width="570" height="128" rx="10" fill="#051C2C"/>
+                  <text x="18" y="26" fill="#38BDF8" font-size="13.5" font-weight="900">🛡️ 同步補強：封死第 24.4 條終止破口與 2027 營收現實</text>
+                  <text x="18" y="50" fill="#E2E8F0" font-size="12">• <tspan font-weight="800" fill="#FDE047">證據保全：</tspan>2026/02/06 至 09/08 有 7 個月書面空窗，須於 12/28 前完整調出</text>
+                  <text x="28" y="68" fill="#CBD5E1" font-size="12">北區每週進度回報信件，證明我方持續履約無懈怠。</text>
+                  <text x="18" y="92" fill="#E2E8F0" font-size="12">• <tspan font-weight="800" fill="#6EE7B7">2027 營收排除：</tspan>附件 5 一階農許到併網排 667 天，即使 2027/03/31 拿容許，</text>
+                  <text x="28" y="110" fill="#CBD5E1" font-size="12">併網也在 <tspan font-weight="800" fill="#FFFFFF">2029 年 1 月</tspan>，7.9 億不宜列進 2027 年營收預算。</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="slide-footer">
+              <span>出處：20261223 綜合報告第 3 節「整併時間軸」與第 6 節風險一</span>
+              <span>M02 · SLIDE 04 / 12</span>
+            </div>
+          </section>
+
+          <!-- ==================== SLIDE 05: RISKS 1-3 REGULATORY BOMBS ==================== -->
+          <section class="slide"
+            data-section="第 4 節｜風險一～三：終止權、環評與送件矛盾"
+            data-archetype="版型 5：麥肯錫論法（法規結構分析）"
+            data-pace="建議配速：50 秒（3:10–4:00）"
+            data-title="法規三大核彈：15.5 公頃魚塭恐觸發環評（認定標準第 17 條），農許拆 4 案縮至 8 ha 恐僅剩 14 MW／5.5 億"
+            data-conclusion="除了第 24.4 條終止風險外，本次盡調挖出一顆先前沒人問過機關的法規核彈：《開發行為應實施環境影響評估細目及範圍認定標準》第 17 條規定，魚塭興建或擴建面積達 10 公頃（地下水管制區 5 公頃）應實施環評！本案總面積 15.5 公頃，至今沒有人問過環保局。"
+            data-detail="北區把農許拆成正方、左方、右方、四方 4 案，每案壓在 2 公頃以下，這會衍生兩個問題：第一，四案合計最多 8 公頃，依屋頂型估算最多只能裝約 14 MW（合約金額縮至約 5.5 億）；第二，環保局仍可能認定屬同一開發行為而合併計算面積要求做環評！一旦落入環評，時程至少拉長 1 至 2 年，全案就失去繼續執行的意義。因此必須在 1/08 前正式函詢環保局取得書面認定。"
+            data-transition="看完了法規核彈，下一頁我們算清楚商務與現金流的兩顆炸彈：抗風 47.5m/s 侵蝕毛利、以及先墊 2.0 億元漁棚款。">
+            <div class="slide-header">
+              <div class="flex items-center justify-between mb-1">
+                <span class="slide-tag">SECTION 4｜REGULATORY BOMBS: EIA ART. 17 &amp; 4-PARCEL SPLIT</span>
+                <span class="text-xs font-bold text-red-600">🚨 1/29 必要條件 2：須取得機關免環評書面認定</span>
+              </div>
+              <h2 class="action-title">法規三大核彈：15.5 公頃魚塭恐觸發環評（認定標準第 17 條），農許拆 4 案縮至 8 ha 恐僅剩 14 MW／5.5 億</h2>
+            </div>
+
+            <!-- SVG 03: EIA & Regulatory Risk Matrix -->
+            <div class="flex-1 flex flex-col justify-center">
+              <svg viewBox="0 0 1180 415" class="w-full h-auto">
+                <!-- Left Card: EIA Bomb -->
+                <g transform="translate(0,8)">
+                  <rect x="0" y="0" width="575" height="395" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+                  <rect x="0" y="0" width="575" height="44" rx="12" fill="#991B1B"/>
+                  <text x="18" y="28" fill="#FFFFFF" font-size="14.5" font-weight="900">風險二｜環評門檻核彈（認定標準第 17 條）— 全案沒人問過機關！</text>
+
+                  <!-- Bar Comparison -->
+                  <text x="20" y="75" fill="#051C2C" font-size="12.5" font-weight="800">魚塭興建／擴建面積門檻比較（公頃 ha）：</text>
+                  <!-- 5ha bar -->
+                  <text x="20" y="106" fill="#475569" font-size="12" font-weight="700">地下水管制區環評門檻</text>
+                  <rect x="195" y="92" width="110" height="22" rx="4" fill="#F59E0B"/>
+                  <text x="314" y="108" fill="#92400E" font-size="12" font-weight="900">≥ 5.0 ha</text>
+
+                  <!-- 10ha bar -->
+                  <text x="20" y="138" fill="#475569" font-size="12" font-weight="700">一般地區環評門檻</text>
+                  <rect x="195" y="124" width="220" height="22" rx="4" fill="#EA580C"/>
+                  <text x="424" y="140" fill="#9A3412" font-size="12" font-weight="900">≥ 10.0 ha</text>
+
+                  <!-- 15.5ha bar -->
+                  <text x="20" y="170" fill="#991B1B" font-size="12" font-weight="900">本案合約總面積 (18筆)</text>
+                  <rect x="195" y="156" width="340" height="22" rx="4" fill="#DC2626"/>
+                  <text x="492" y="172" fill="#FFFFFF" font-size="12" font-weight="900">15.51 ha</text>
+
+                  <!-- Split Box -->
+                  <rect x="20" y="196" width="535" height="108" rx="8" fill="#FEF2F2" stroke="#FCA5A5"/>
+                  <text x="34" y="218" fill="#991B1B" font-size="12.5" font-weight="900">⚠️ 農許拆 4 案（正方／左方／右方／四方）的雙重後遺症：</text>
+                  <text x="34" y="242" fill="#1E293B" font-size="12">1. <tspan font-weight="800">規模大縮水（推論）：</tspan>每案壓 &lt;2 ha ➔ 4 案合計最多約 <tspan font-weight="900" fill="#DC2626">8 ha</tspan>，約只能</text>
+                  <text x="48" y="260" fill="#1E293B" font-size="12">裝 <tspan font-weight="900" fill="#DC2626">14 MW（合約額約 5.5 億）</tspan>，距原 20 MW／7.9 億落差高達 30%。</text>
+                  <text x="34" y="284" fill="#1E293B" font-size="12">2. <tspan font-weight="800">仍可能被合併計算：</tspan>相鄰魚塭由同一集團開發，環保局仍可能認定需環評。</text>
+
+                  <!-- Action Box -->
+                  <rect x="20" y="318" width="535" height="60" rx="8" fill="#051C2C"/>
+                  <text x="34" y="341" fill="#38BDF8" font-size="12" font-weight="900">✅ 1/08 前必要動作（列入 1/29 必要條件 2）：</text>
+                  <text x="34" y="363" fill="#E2E8F0" font-size="11.5">正式書面函詢台南市環保局，確認「15.5ha／拆 4 案」是否免環評；未獲書面認定不簽約。</text>
+                </g>
+
+                <!-- Right Column: Risk 1 & Risk 3 & SFEA Roof Defense -->
+                <g transform="translate(595,8)">
+                  <!-- Risk 1 -->
+                  <rect x="0" y="0" width="585" height="122" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+                  <rect x="0" y="0" width="585" height="34" rx="12" fill="#1E3A8A"/>
+                  <text x="16" y="22" fill="#FFFFFF" font-size="13" font-weight="900">風險一｜業主形式上可依第 24.4 條終止合約</text>
+                  <text x="16" y="56" fill="#1E293B" font-size="12">• 18 個月期限（2026/08/08）已過，若麗升不認展延或抓 2026/02–09 七個月空窗，</text>
+                  <text x="26" y="75" fill="#1E293B" font-size="12">形式上可主張終止合約並沒收履保或求償。</text>
+                  <text x="16" y="102" fill="#047857" font-size="12" font-weight="800">➔ 對策：12/28 寄第二次展延函＋補齊每週回報信＋1/29 須取得麗升書面免責確認。</text>
+
+                  <!-- SFEA Defense -->
+                  <rect x="0" y="136" width="585" height="122" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+                  <rect x="0" y="136" width="585" height="34" rx="12" fill="#065F46"/>
+                  <text x="16" y="158" fill="#A7F3D0" font-size="13" font-weight="900">⚖️ 法規突破點｜電業登記規則第 3 條：屋頂型可主張免附環社檢核</text>
+                  <text x="16" y="192" fill="#064E3B" font-size="12">• 市府 2026/01/15 檢還指屋頂型無環社辦法並建議改室外型，實係法規適用混淆。</text>
+                  <text x="16" y="212" fill="#064E3B" font-size="12">• 查《電業登記規則》第 3 條：僅要求<strong>第 29 條地面型</strong>檢附環社檢核；<strong>第 28 條屋頂型</strong></text>
+                  <text x="26" y="230" fill="#064E3B" font-size="12">可依法主張免附 ➔ 1/08 前同步函詢能源署確認，避免被迫改室外型重來。</text>
+
+                  <!-- Risk 3 -->
+                  <rect x="0" y="272" width="585" height="131" rx="12" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+                  <rect x="0" y="272" width="585" height="34" rx="12" fill="#92400E"/>
+                  <text x="16" y="294" fill="#FEF3C7" font-size="13" font-weight="900">風險三｜2025/10/28 送件紀錄矛盾（歸責攻防關鍵）</text>
+                  <text x="16" y="328" fill="#78350F" font-size="12">• 內部時間軸記載「2025/10/28 掛件」；但交接會議紀錄第 18 項卻寫「當時只發</text>
+                  <text x="26" y="347" fill="#78350F" font-size="12">詢問函，根本沒有計畫書，二版到 11/7 才交」。</text>
+                  <text x="16" y="376" fill="#991B1B" font-size="12" font-weight="800">➔ 影響：若真未附計畫書，業主將反咬我方怠惰；1/05 前必調原始掛號與公文對質！</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="slide-footer">
+              <span>出處：20261223 綜合報告第 6 節風險一～三、第 8 節法規檢核（環評認定標準第 17 條、電業登記規則第 3 條）</span>
+              <span>M02 · SLIDE 05 / 12</span>
+            </div>
+          </section>
+
+          <!-- ==================== SLIDE 06: RISKS 4-5 MARGIN EROSION & 2.0B CASH GAP ==================== -->
+          <section class="slide"
+            data-section="第 5 節｜風險四～五：毛利侵蝕與 2 億資金缺口"
+            data-archetype="版型 2：並列論法（損益重估＋現金流缺口）"
+            data-pace="建議配速：50 秒（4:00–4:50）"
+            data-title="商務與現金流雙重絞殺：抗風 47.5 m/s 恐讓毛利跌至 4–7%，且先蓋漁棚 3.18 億僅收 1.185 億須先墊 2.0 億"
+            data-conclusion="看財務面，原合約結構有兩顆商務炸彈：第一，抗風從 42.5 拉到 47.5 m/s，鋼構 1.82 億恐暴增 2,200 至 4,500 萬，毛利率從假設 10% 直接掉到 4% 至 7%，還沒算方形 HDPE 池 1.1 億被農業局打槍、以及 1.5 至 2.2 億模組逆變器爭議！第二，先蓋漁棚後裝光電，漁棚三項報價 3.18 億完工卻只累計收款 1.185 億，我方須先墊 2.0 億元，而台電新制規定要有二階養殖經營事實才能併網。"
+            data-detail="台南市政府查核 105 件室內漁電案，已經廢止了 55 件，廢止率超過五成！如果漁棚蓋完、我方墊了 2.0 億，結果業主或養殖戶過不了二階容許，台電就不准併網、尾款就卡死。而且合約第 26.4 條明定口頭承諾全部不算數，任何差額與模組甲供都必須白紙黑字簽進補充協議。"
+            data-transition="外部風險已經夠重，下一頁我們看最棘手的內部炸彈：環社自評表不實，以及董事會帳上的 1,957 萬預付勞務費與分包合約曝險。">
+            <div class="slide-header">
+              <div class="flex items-center justify-between mb-1">
+                <span class="slide-tag">SECTION 5｜MARGIN EROSION &amp; NT$200M PRE-FINANCING GAP</span>
+                <span class="text-xs font-bold text-amber-700">⚠️ 第 26.4 條：口頭承諾全無效，須書面簽署補充協議</span>
+              </div>
+              <h2 class="action-title">商務與現金流雙重絞殺：抗風 47.5 m/s 恐讓毛利跌至 4–7%，且先蓋漁棚 3.18 億僅收 1.185 億須先墊 2.0 億</h2>
+            </div>
+
+            <!-- SVG 04: Margin Erosion + 2.0B Cash Flow Gap -->
+            <div class="flex-1 flex flex-col justify-center">
+              <svg viewBox="0 0 1180 415" class="w-full h-auto">
+                <!-- Left: Cost & Margin Erosion -->
+                <g transform="translate(0,8)">
+                  <rect x="0" y="0" width="575" height="395" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2"/>
+                  <rect x="0" y="0" width="575" height="42" rx="12" fill="#78350F"/>
+                  <text x="18" y="26" fill="#FDE68A" font-size="14" font-weight="900">風險四｜報價低估與不可自動追加（三項未爆彈）</text>
+
+                  <!-- Item 1: Wind -->
+                  <rect x="18" y="56" width="539" height="88" rx="8" fill="#FFFBEB" stroke="#FCD34D"/>
+                  <text x="32" y="78" fill="#92400E" font-size="13" font-weight="900">1. 抗風 42.5 vs 47.5 m/s（鋼構 1.82 億增 2,200–4,500 萬）</text>
+                  <text x="32" y="100" fill="#1E293B" font-size="12">• 若不能追加，專案毛利率將從假設 <tspan font-weight="900">10%</tspan> 直接跌至 <tspan font-weight="900" fill="#DC2626">4%–7%</tspan>。</text>
+                  <text x="32" y="122" fill="#475569" font-size="11.5">• 另疊加圖說 D400 vs 預算 D300 基樁差額（2,500–5,000 萬）。</text>
+
+                  <!-- Item 2: Pond -->
+                  <rect x="18" y="156" width="539" height="82" rx="8" fill="#FEF2F2" stroke="#FCA5A5"/>
+                  <text x="32" y="178" fill="#991B1B" font-size="13" font-weight="900">2. 養殖池 1.1 億報價（方形 HDPE 帆布池遇卡關）</text>
+                  <text x="32" y="200" fill="#1E293B" font-size="12">• 農業局不接受帆布池、亦不接受灌水泥；改換池型勢必產生巨額價差。</text>
+                  <text x="32" y="222" fill="#991B1B" font-size="11.5" font-weight="700">➔ 1/08 前須向農業局書面確認核可池型並重估造價。</text>
+
+                  <!-- Item 3: Module -->
+                  <rect x="18" y="250" width="539" height="82" rx="8" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.5"/>
+                  <text x="32" y="272" fill="#991B1B" font-size="13" font-weight="900">3. 模組與逆變器歸屬爭議（1.5–2.2 億元致命敞口）</text>
+                  <text x="32" y="294" fill="#1E293B" font-size="12">• 報價單未列但<strong>合約文字指向乙方供應</strong>！口頭說甲供依第 26.4 條無效。</text>
+                  <text x="32" y="316" fill="#991B1B" font-size="11.5" font-weight="700">➔ 1/29 必要條件 3：補充協議明文改由麗升採購供應。</text>
+
+                  <!-- Bottom line -->
+                  <rect x="18" y="344" width="539" height="36" rx="6" fill="#051C2C"/>
+                  <text x="287" y="367" text-anchor="middle" fill="#FDE047" font-size="12" font-weight="800">底線條件 4：養殖池與抗風差額可計價，且重估後毛利率必須 ≥ 10%</text>
+                </g>
+
+                <!-- Right: 2.0B Cash Gap & Operation Fact -->
+                <g transform="translate(595,8)">
+                  <rect x="0" y="0" width="585" height="395" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+                  <rect x="0" y="0" width="585" height="42" rx="12" fill="#051C2C"/>
+                  <text x="18" y="26" fill="#38BDF8" font-size="14" font-weight="900">風險五｜先墊 2.0 億元現金流缺口 ＋ 二階養殖查核廢止風險</text>
+
+                  <!-- Cash Flow Bars -->
+                  <text x="22" y="76" fill="#051C2C" font-size="12.5" font-weight="800">漁棚完工階段之「投入成本 vs 累計請款」落差（單位：億元）：</text>
+                  <!-- Cost 3.18B -->
+                  <text x="22" y="112" fill="#1E293B" font-size="12" font-weight="700">漁棚三項報價投入</text>
+                  <rect x="160" y="96" width="350" height="26" rx="5" fill="#1E3A8A"/>
+                  <text x="518" y="114" fill="#1E3A8A" font-size="13" font-weight="900">3.18 億</text>
+
+                  <!-- Collected 1.185B -->
+                  <text x="22" y="150" fill="#1E293B" font-size="12" font-weight="700">累計僅收款（15%）</text>
+                  <rect x="160" y="134" width="130" height="26" rx="5" fill="#10B981"/>
+                  <text x="298" y="152" fill="#047857" font-size="13" font-weight="900">1.185 億</text>
+
+                  <!-- Gap 2.0B -->
+                  <text x="22" y="188" fill="#DC2626" font-size="12" font-weight="900">我方須先墊資金缺口</text>
+                  <rect x="160" y="172" width="220" height="26" rx="5" fill="#DC2626"/>
+                  <text x="388" y="190" fill="#DC2626" font-size="14" font-weight="900">≈ 2.00 億元！</text>
+
+                  <!-- Tainan Revocation Stat Box -->
+                  <rect x="22" y="216" width="541" height="106" rx="10" fill="#FEF2F2" stroke="#EF4444"/>
+                  <text x="36" y="240" fill="#991B1B" font-size="13" font-weight="900">🚨 台電 2025/03/12 新制 ＋ 台南市查核廢止率 52.4%！</text>
+                  <text x="36" y="264" fill="#1E293B" font-size="12">• 台電自 2025/03/12 起規定：室內型漁電必須<tspan font-weight="900" fill="#DC2626">先有二階容許（養殖經營事實）</tspan>才併網。</text>
+                  <text x="36" y="286" fill="#1E293B" font-size="12">• 台南市實查 105 件室內漁電案，<tspan font-weight="900" fill="#DC2626">已廢止 55 案</tspan>（過半數無法通過查核）！</text>
+                  <text x="36" y="308" fill="#7F1D1D" font-size="11.5" font-weight="700">➔ 若業主／養殖戶拿不到二階容許，我方先墊的 2.0 億元將面臨呆帳卡死風險。</text>
+
+                  <!-- Fix Box -->
+                  <rect x="22" y="336" width="541" height="44" rx="8" fill="#ECFDF5" stroke="#10B981"/>
+                  <text x="36" y="355" fill="#065F46" font-size="12" font-weight="900">✅ 補充協議對策：提高漁棚完工期款比例＋刪除第 4 期「模組照片」驗收要求，</text>
+                  <text x="36" y="372" fill="#065F46" font-size="11.5">並要求業主於動工前提供養殖戶契約與二階查核切結，將風險切回甲方。</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="slide-footer">
+              <span>出處：20261223 綜合報告第 6 節風險四、風險五</span>
+              <span>M02 · SLIDE 06 / 12</span>
+            </div>
+          </section>
+
+          <!-- ==================== SLIDE 07: RISKS 6-7 COMPLIANCE & 19.57M SUBCONTRACT EXPOSURE ==================== -->
+          <section class="slide"
+            data-section="第 6 節｜風險六～七：內部合規與 1,957 萬分包曝險"
+            data-archetype="版型 1：一對一論法（內部止血＋1/15 五項文件前提）"
+            data-pace="建議配速：50 秒（4:50–5:40）"
+            data-title="內部兩大未爆彈：環社自評表疑編造須 12/24 停用；董事會帳載 1,957 萬預付勞務費與分包合約為 1/15 必查前提"
+            data-conclusion="這是我們從董事會 2026/08/13 資料（基準日 6/30）與交接會議中抓出的最敏感內部地雷：本案完工 0%、營收 0，帳上卻已經掛了 1,956.5 萬元預付勞務費（其中 1,779 萬帳齡超過 7 至 12 個月），扣除收到的第 1 期 790 萬，淨墊款約 1,167 萬元！"
+            data-detail="更棘手的是，北區已發出兩份分包合約（疑為禾豐，資本額偏低且拆 2 至 3 家公司簽約，甚至可能有第三份）。在 1/15 前，如果不把分包合約正本、付款明細、已發生未付金額、終止違約金與追償能力這五項文件全數算清，我們根本不知道「退場成本」是多少，因此「算清分包曝險」是 1/29 核決前的唯一內部前提——沒算清，絕不跟麗升簽任何補充協議！"
+            data-transition="掌握內外部七大風險後，下一頁列出若走向附條件接手，補充協議必須修改的 11 條合約條款。">
+            <div class="slide-header">
+              <div class="flex items-center justify-between mb-1">
+                <span class="slide-tag">SECTION 6｜INTERNAL COMPLIANCE &amp; NT$19.57M SUBCONTRACT EXPOSURE</span>
+                <span class="text-xs font-bold text-red-600">🛑 1/15 內部前提未清，絕不簽任何補充協議</span>
+              </div>
+              <h2 class="action-title">內部兩大未爆彈：環社自評表疑編造須 12/24 停用；董事會帳載 1,957 萬預付勞務費與分包合約為 1/15 必查前提</h2>
+            </div>
+
+            <!-- SVG 05: Prepayment 1,957W & 5-Document Gate -->
+            <div class="flex-1 flex flex-col justify-center">
+              <svg viewBox="0 0 1180 410" class="w-full h-auto">
+                <!-- Left: Compliance Risk 6 -->
+                <g transform="translate(0,8)">
+                  <rect x="0" y="0" width="430" height="390" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+                  <rect x="0" y="0" width="430" height="42" rx="12" fill="#991B1B"/>
+                  <text x="16" y="26" fill="#FFFFFF" font-size="14" font-weight="900">風險六｜環社自評表內容不實（12/24 止血）</text>
+
+                  <text x="18" y="74" fill="#7F1D1D" font-size="13" font-weight="900">📌 12/22 會議承辦口頭承認：</text>
+                  <text x="18" y="98" fill="#1E293B" font-size="12.5">表內部分評估內容係「自己編的」，並非</text>
+                  <text x="18" y="118" fill="#1E293B" font-size="12.5">實際現地調查或專業機構出具之資料。</text>
+
+                  <rect x="18" y="138" width="394" height="105" rx="8" fill="#FFFFFF" stroke="#FCA5A5"/>
+                  <text x="30" y="160" fill="#991B1B" font-size="12.5" font-weight="900">🚨 法律與商譽風險：</text>
+                  <text x="30" y="182" fill="#334155" font-size="12">• 若已遞交政府機關：涉使公務員登載不實。</text>
+                  <text x="30" y="204" fill="#334155" font-size="12">• 若已交付麗升：董事長為律師，恐成重大違約把柄。</text>
+                  <text x="30" y="226" fill="#334155" font-size="12">• 上市櫃公司（6692）內控與 ESG 重大合規紅線。</text>
+
+                  <rect x="18" y="258" width="394" height="114" rx="8" fill="#051C2C"/>
+                  <text x="30" y="280" fill="#FDE047" font-size="12.5" font-weight="900">⚡ 12/24（四）前立即處置三步驟：</text>
+                  <text x="30" y="304" fill="#E2E8F0" font-size="12">1. 立即下令封存停用該份自評表，嚴禁再對外流用。</text>
+                  <text x="30" y="326" fill="#E2E8F0" font-size="12">2. 查清完整寄送清單（是否曾寄機關或麗升）。</text>
+                  <text x="30" y="348" fill="#E2E8F0" font-size="12">3. 將原件與寄送紀錄立刻移交法務評估補救方案。</text>
+                </g>
+
+                <!-- Right: Risk 7 Prepayment & Subcontract -->
+                <g transform="translate(450,8)">
+                  <rect x="0" y="0" width="730" height="390" rx="12" fill="#FFFFFF" stroke="#051C2C" stroke-width="2"/>
+                  <rect x="0" y="0" width="730" height="42" rx="12" fill="#051C2C"/>
+                  <text x="18" y="26" fill="#38BDF8" font-size="14" font-weight="900">風險七｜預付勞務費 1,957 萬與分包曝險（2026/08/13 董事會基準日 6/30）</text>
+
+                  <!-- KPI Row inside SVG -->
+                  <rect x="18" y="56" width="165" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+                  <text x="30" y="76" fill="#64748B" font-size="11" font-weight="700">完工進度／已認營收</text>
+                  <text x="30" y="106" fill="#051C2C" font-size="22" font-weight="900">0% / 0 元</text>
+
+                  <rect x="195" y="56" width="185" height="72" rx="8" fill="#FEF2F2" stroke="#EF4444"/>
+                  <text x="207" y="76" fill="#991B1B" font-size="11" font-weight="700">帳列預付勞務費（7–12月佔1,779萬）</text>
+                  <text x="207" y="106" fill="#DC2626" font-size="21" font-weight="900">1,956.5 萬元</text>
+
+                  <rect x="392" y="56" width="150" height="72" rx="8" fill="#ECFDF5" stroke="#10B981"/>
+                  <text x="404" y="76" fill="#065F46" font-size="11" font-weight="700">已收第 1 期簽約款</text>
+                  <text x="404" y="106" fill="#059669" font-size="21" font-weight="900">790 萬元</text>
+
+                  <rect x="554" y="56" width="158" height="72" rx="8" fill="#FFFBEB" stroke="#F59E0B"/>
+                  <text x="566" y="76" fill="#92400E" font-size="11" font-weight="700">目前淨墊款曝險</text>
+                  <text x="566" y="106" fill="#B45309" font-size="21" font-weight="900">≈ 1,167 萬元</text>
+
+                  <!-- Warning strip -->
+                  <rect x="18" y="140" width="694" height="44" rx="7" fill="#FEF2F2" stroke="#FCA5A5"/>
+                  <text x="30" y="160" fill="#991B1B" font-size="12" font-weight="900">⚠️ 分包對象異常：已發兩份分包合約（疑為禾豐，資本額低、拆 2–3 家公司簽約），且疑似還有第三份！</text>
+                  <text x="30" y="177" fill="#7F1D1D" font-size="11">若我方與麗升終止合約，卻未能同步解約或追回預付款，這 1,167 萬＋分包違約金將全數變成實質呆帳損失。</text>
+
+                  <!-- 5-Doc Checklist -->
+                  <text x="18" y="210" fill="#051C2C" font-size="13" font-weight="900">📋 2027/01/15（五）前必須備齊之「內部五項分包查核文件」（缺一不可）：</text>
+                  <g font-size="12" fill="#1E293B">
+                    <rect x="18" y="222" width="340" height="36" rx="6" fill="#F1F5F9"/>
+                    <text x="28" y="245" font-weight="700">① 所有分包合約正本（確認究竟 2 份或 3 份）</text>
+
+                    <rect x="372" y="222" width="340" height="36" rx="6" fill="#F1F5F9"/>
+                    <text x="382" y="245" font-weight="700">② 1,956.5 萬預付款憑證、對象與工作產出明細</text>
+
+                    <rect x="18" y="266" width="340" height="36" rx="6" fill="#F1F5F9"/>
+                    <text x="28" y="289" font-weight="700">③ 已發生尚未支付金額＆履約保證金狀態</text>
+
+                    <rect x="372" y="266" width="340" height="36" rx="6" fill="#F1F5F9"/>
+                    <text x="382" y="289" font-weight="700">④ 分包合約終止條款與違約金上限核算</text>
+
+                    <rect x="18" y="310" width="694" height="36" rx="6" fill="#FEF3C7" stroke="#F59E0B"/>
+                    <text x="28" y="333" fill="#92400E" font-weight="900">⑤ 退出淨損失試算總表（含對低資本額廠商之可追償金額評估 ➔ 作為 1/29 選項 C 退場基準）</text>
+                  </g>
+
+                  <text x="18" y="372" fill="#DC2626" font-size="12" font-weight="900">🛑 總監鐵律：1/15 內部前提未查清前，南區絕不與麗升簽署任何補充協議或承諾新時程！</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="slide-footer">
+              <span>出處：20261223 綜合報告第 6 節風險六、風險七（董事會 2026-08-13 資料基準日 6/30）</span>
+              <span>M02 · SLIDE 07 / 12</span>
+            </div>
+          </section>
+
+          <!-- ==================== SLIDE 08: 11 CONTRACT CLAUSE AMENDMENTS ==================== -->
+          <section class="slide"
+            data-section="第 7 節｜合約 11 條款補充協議修改清單"
+            data-archetype="版型 2：並列論法（法務與商務條款對照）"
+            data-pace="建議配速：45 秒（5:40–6:25）"
+            data-title="補充協議必改 11 條款清單：鎖定展延免責、模組改甲供、單價重議、刪除第 4 期模組照及更正第 27.2 條仲裁名稱"
+            data-conclusion="如果 1/15 算清內部曝險後、麗升也願意談附條件接手，我們已經把主合約（107 頁）必須修改的 11 個條款全部列成清單，作為法務起草補充協議的直接底本。"
+            data-detail="其中有四項最容易被忽略但極具殺傷力：第一，第 16.1 條簽約前團險保單須補備查或取得業主書面豁免；第二，第 26.4 條要求書面修約，必須把所有口頭共識（包含模組甲供、SUS316 免升級）一次寫死；第三，第 27.2 條仲裁機構居然誤植為「中國民國仲裁協會」，須更正為「中華民國仲裁協會」避免管轄爭議；第四，第 14 條與付款期程必須因應拆 4 案縮容同步增補分案請款機制。"
+            data-transition="合約條款之外，下一頁快速總覽法規 10 項與技術 9 項的盡調重點，包含千萬不能把 19,982 kW 補滿超過 20 MW 的法規地雷。">
+            <div class="slide-header">
+              <div class="flex items-center justify-between mb-1">
+                <span class="slide-tag">SECTION 7｜11 CONTRACT CLAUSES FOR SUPPLEMENTAL AGREEMENT</span>
+                <span class="text-xs font-bold text-slate-400">待指派法務窗口覆核起草</span>
+              </div>
+              <h2 class="action-title">補充協議必改 11 條款清單：鎖定展延免責、模組改甲供、單價重議、刪除第 4 期模組照及更正第 27.2 條仲裁名稱</h2>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3.5 flex-1">
+              <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                <div class="px-3 py-2 bg-[#051C2C] text-sky-300 text-xs font-black">⚖️ 時程、責任與主設備條款（1–6）</div>
+                <table class="w-full text-[11px] divide-y divide-slate-100">
+                  <tbody class="divide-y divide-slate-100">
+                    <tr><td class="p-2 font-black text-red-700 w-[24%]">1. 籌設展延<br>(第 5.2 / 24.4)</td><td class="p-2 text-slate-700">明文確認 2025/02/08 至機關重新受理日之延誤全屬不可歸責我方，重設 12/18 個月起算點。</td></tr>
+                    <tr class="bg-red-50/40"><td class="p-2 font-black text-red-700">2. 模組逆變器<br>(報價／附件)</td><td class="p-2 text-slate-700">白紙黑字改列<strong>甲方（麗升）採購供應</strong>，徹底消除 1.5–2.2 億元乙供敞口。</td></tr>
+                    <tr><td class="p-2 font-black text-[#051C2C]">3. 縮容單價<br>(第 14 條)</td><td class="p-2 text-slate-700">若拆 4 案縮至 ~14 MW，重議每 kW 單價或將 7,400 萬剛性固定成本另計，確保毛利 ≥10%。</td></tr>
+                    <tr class="bg-slate-50/60"><td class="p-2 font-black text-[#051C2C]">4. 第 4 期驗收<br>(付款辦法)</td><td class="p-2 text-slate-700">刪除第 4 期驗收文件須附「模組」照片之矛盾要求，並調高漁棚完工收款比例降 2 億墊款。</td></tr>
+                    <tr><td class="p-2 font-black text-[#051C2C]">5. FIT 調降<br>(第 2.1(1))</td><td class="p-2 text-slate-700">2026 與 2025H2 均為 3.6236 元無差額；須鎖定延至 2027 年以後不可歸責免扣價。</td></tr>
+                    <tr class="bg-slate-50/60"><td class="p-2 font-black text-[#051C2C]">6. 抗風／池型<br>(規範書)</td><td class="p-2 text-slate-700">確認抗風 47.5 m/s、基樁 D400 及農業局核可池型之差額可實支計價追加。</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                <div class="px-3 py-2 bg-[#1E3A8A] text-white text-xs font-black">🛡️ 技術判定、保險與程序條款（7–11）</div>
+                <table class="w-full text-[11px] divide-y divide-slate-100">
+                  <tbody class="divide-y divide-slate-100">
+                    <tr><td class="p-2 font-black text-amber-800 w-[24%]">7. SUS316 判定<br>(5.1.2 規範)</td><td class="p-2 text-slate-700">取得業主書面確認離海 &gt;2 km（實測 2.5–3.8 km），免升級 SUS316（避免判定權落業主）。</td></tr>
+                    <tr class="bg-slate-50/60"><td class="p-2 font-black text-[#051C2C]">8. PR 溫度公式<br>(附件 2 p.92)</td><td class="p-2 text-slate-700">修正溫度校正公式正負號寫反謬誤（原公式使 7 月 PR 81.3% 低於保證值 83.5%）。</td></tr>
+                    <tr><td class="p-2 font-black text-[#051C2C]">9. 簽約前團險<br>(第 16.1 條)</td><td class="p-2 text-slate-700">補辦備查或取得業主書面豁免，封鎖業主以未交團險為由主張違約終止。</td></tr>
+                    <tr class="bg-slate-50/60"><td class="p-2 font-black text-[#051C2C]">10. 書面修約<br>(第 26.4 條)</td><td class="p-2 text-slate-700">納入所有 4 案分期請款、二階容許歸責甲方之書面約定，不留口頭共識。</td></tr>
+                    <tr class="bg-amber-50/60"><td class="p-2 font-black text-red-700">11. 仲裁機構<br>(第 27.2 條)</td><td class="p-2 text-slate-700"><strong>修正筆誤</strong>：原約誤植為「中國民國仲裁協會」，須正式更正為「中華民國仲裁協會」。</td></tr>
+                  </tbody>
+                </table>
+                <div class="p-2.5 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-600">
+                  💡 提醒：麗升董事長為律師出身，上述 11 項條款須由我方法務統一整併為一份補充協議草案，於 <strong>1/19（二）前</strong>由主管層對接 Joyce 展開談判。
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>出處：20261223 綜合報告第 7 節「合約補充協議修改清單」（法律意見僅供初篩，須交執業律師覆核）</span>
+              <span>M02 · SLIDE 08 / 12</span>
+            </div>
+          </section>
+
+          <!-- ==================== SLIDE 09: REGULATORY 10 & TECH 9 CHECKS ==================== -->
+          <section class="slide"
+            data-section="第 8 節｜法規 10 項與技術 9 項盡調重點"
+            data-archetype="版型 2：並列論法（法規紅線 vs 技術硬傷）"
+            data-pace="建議配速：45 秒（6:25–7:10）"
+            data-title="法規 10 項與技術 9 項精準查核：嚴禁把 19,982 kW 補滿超過 20 MW（觸發災害防救法），並修正 p.92 PR 公式"
+            data-conclusion="法規與技術面的逐項盡調中，有兩處非常精準的工程紅線必須提醒設計團隊：第一，本案配置 19,982.16 kW 剛好壓在 20 MW 以下，千萬不要補滿超過 20 MW，否則會跨過災害防救相關法規門檻！第二，附件 2 第 92 頁 PR 公式寫反，導致 7 月夏季 PR 算出來只有 81.3%，直接低於保證值 83.5%，驗收必敗。"
+            data-detail="此外，候鳥度冬期（每年 10 至 4 月）長達 7 個月限制施工、76-12 地號涉六成排水法定退縮、6 筆國土利用標註為未使用地（佔 27.8%）、以及台電 20 MW 併聯審查與星崴升壓站饋線保留效期，都必須在設計定案前全部書面鎖定，避免邊做邊改產生千萬級沉沒成本。"
+            data-transition="所有未知與口頭說法怎麼落地查證？下一頁是我們為團隊整理的「20 題文件查證清單」——不接受口頭說明！">
+            <div class="slide-header">
+              <div class="flex items-center justify-between mb-1">
+                <span class="slide-tag">SECTION 8｜10 REGULATORY &amp; 9 TECHNICAL AUDIT HIGHLIGHTS</span>
+                <span class="text-xs font-bold text-slate-400">可點擊上方「🗺️ Google地圖」對照 18 筆地號</span>
+              </div>
+              <h2 class="action-title">法規 10 項與技術 9 項精準查核：嚴禁把 19,982 kW 補滿超過 20 MW（觸發災害防救法），並修正 p.92 PR 公式</h2>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 flex-1">
+              <!-- Left: 10 Regulatory -->
+              <div class="p-4 rounded-xl bg-white border border-slate-200 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2.5">
+                    <span class="text-sm font-black text-[#051C2C]">📜 法規盡調 10 項核心紅線</span>
+                    <span class="px-2 py-0.5 rounded bg-red-100 text-red-800 text-[10.5px] font-extrabold">3 大法規必查</span>
+                  </div>
+                  <ul class="space-y-2 text-[11.5px] text-slate-700 leading-snug">
+                    <li><strong class="text-red-700">1. 環評認定標準第 17 條：</strong>魚塭 ≥10 ha（地下水管制區 ≥5 ha）應環評；本案 15.5 ha 拆 4 案仍須環保局書面認定。</li>
+                    <li><strong class="text-emerald-800">2. 電業登記規則第 3 條：</strong>僅第 29 條地面型須附環社檢核，第 28 條屋頂型可主張免附。</li>
+                    <li><strong class="text-red-700">3. 災害防救 20 MW 門檻：</strong>現配置 <strong>19,982.16 kW</strong> 刻意壓低於 20 MW，<strong>切勿補滿或超額</strong>以免觸發更高防救法規。</li>
+                    <li><strong class="text-[#051C2C]">4. 台電 2025/03/12 併網新制：</strong>室內型須先取得二階容許（養殖事實）始准併網；台南 105 案已廢止 55 案。</li>
+                    <li><strong class="text-[#051C2C]">5. 六成排水＆未使用地：</strong>76-12 落市管排水須退縮；6 筆未使用地（27.8%）與 76-8 私法人（32.25%）須查同意書。</li>
+                    <li><strong class="text-[#051C2C]">6. 候鳥禁工＆陸蟹禁夜工：</strong>環 1（10–4 月候鳥 7 個月）、環 4（10–12 月陸蟹禁夜工）嚴重壓縮年工期。</li>
+                  </ul>
+                </div>
+                <div class="mt-2 p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-[11px] text-sky-900 font-bold">
+                  📍 空間實查利多：全區 18 筆位於台 61 線東側 1.63 km，非國家公園／濕地禁建區；距潟湖 2.55 km、外海 3.80 km。
+                </div>
+              </div>
+
+              <!-- Right: 9 Technical -->
+              <div class="p-4 rounded-xl bg-white border border-slate-200 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2.5">
+                    <span class="text-sm font-black text-[#051C2C]">⚙️ 技術盡調 9 項核心衝突</span>
+                    <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10.5px] font-extrabold">趁改圖一次鎖定</span>
+                  </div>
+                  <ul class="space-y-2 text-[11.5px] text-slate-700 leading-snug">
+                    <li><strong class="text-red-700">1. p.92 PR 溫度公式寫反：</strong>正負號誤植使 7 月 PR 降為 <strong>81.3%</strong>（低於保證值 <strong>83.5%</strong>），夏季驗收必敗。</li>
+                    <li><strong class="text-amber-800">2. 抗風設計 42.5 vs 47.5 m/s：</strong>風壓激增 +25%，鋼構 1.82 億恐追加 2,200–4,500 萬。</li>
+                    <li><strong class="text-amber-800">3. 基樁規格 D300 vs D400：</strong>配置圖標 D400 但報價估 D300，潛在價差 2,500–5,000 萬。</li>
+                    <li><strong class="text-[#051C2C]">4. SUS316 防蝕判定權：</strong>雖距海 &gt;2 km，但規範書判定權在業主，須書面鎖定 &lt;5 km 規格（610g/m²＋SUS304）。</li>
+                    <li><strong class="text-[#051C2C]">5. 養殖池型衝突：</strong>1.1 億報價採方形 HDPE 帆布池，農業局不收帆布也不收灌水泥。</li>
+                    <li><strong class="text-[#051C2C]">6. 星崴 3.5 km 外線＆饋線效期：</strong>4,000 萬外線須查是否避讓生態區繞道，並確認星崴升壓站饋線保留到期日。</li>
+                  </ul>
+                </div>
+                <div class="mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-bold">
+                  🛠️ 工程紀律：在環評書面認定、農業局池型與 4 案範圍未定案前，凍結細設與打樁採購，杜絕沉沒成本。
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>出處：20261223 綜合報告第 8 節法規檢核、第 9 節技術檢核</span>
+              <span>M02 · SLIDE 09 / 12</span>
+            </div>
+          </section>
+
+          <!-- ==================== SLIDE 10: 20 VERIFICATION QUESTIONS ==================== -->
+          <section class="slide"
+            data-section="第 9 節｜20 題文件查證問題清單"
+            data-archetype="版型 3：結合論法（五大對象 20 題索證矩陣）"
+            data-pace="建議配速：45 秒（7:10–7:55）"
+            data-title="20 題文件查證清單（不接受口頭說明）：北區 10 題、麗升 5 題、機關 3 題、雙方 1 題、律師 1 題全數納入平台追蹤"
+            data-conclusion="為了徹底杜絕口頭轉述失真，我們把所有未驗證事項整理成「20 題文件查證清單」，並已經全數建入本平台的 Supabase 追蹤系統（主頁「📋 20 題文件查證清單」頁籤）。最高原則只有一句話：不接受口頭說明，每一題都必須回傳原始文件或公文！"
+            data-detail="其中佔比最高的是「問北區 10 題」，涵蓋 1,957 萬預付與分包正本、2026/02–09 每週進度回報信、10/28 掛件收執、環社自評表流向與 16.1 條團險；「問麗升 5 題」鎖定展延同意、模組甲供、4 案容許進度與星崴饋線效期；「問政府機關 3 題」直攻環保局環評、農業局池型與能源署屋頂免環社；再加上 1 題雙方對帳與 1 題律師覆核。"
+            data-transition="查證清單展開的同時，我們必須先看清 1/29 桌上的三張底牌：下一頁比較選項 A、B、C 以及 40MW 放大版前提。">
+            <div class="slide-header">
+              <div class="flex items-center justify-between mb-1">
+                <span class="slide-tag">SECTION 9｜20-ITEM DOCUMENT VERIFICATION TRACKER</span>
+                <span class="text-xs font-bold text-emerald-700">✅ 已全數同步至平台「20 題文件查證清單」即時追蹤</span>
+              </div>
+              <h2 class="action-title">20 題文件查證清單（不接受口頭說明）：北區 10 題、麗升 5 題、機關 3 題、雙方 1 題、律師 1 題全數納入平台追蹤</h2>
+            </div>
+
+            <div class="grid grid-cols-12 gap-3.5 flex-1">
+              <!-- North BU 10 Qs -->
+              <div class="col-span-6 p-3.5 rounded-xl bg-white border-2 border-[#051C2C] flex flex-col">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-1.5 mb-2">
+                  <span class="text-xs font-black text-[#051C2C]">🏢 問北區（Wendy／原團隊）— 10 題</span>
+                  <span class="px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-black">12/24–1/15 必繳</span>
+                </div>
+                <ol class="space-y-1 text-[11px] text-slate-700 list-decimal pl-4 leading-snug">
+                  <li><strong>Q1</strong>：所有分包合約正本（確認 2 份或 3 份、簽約公司與資本額）</li>
+                  <li><strong>Q2</strong>：1,956.5 萬預付勞務費付款憑證、對象與對應交付物</li>
+                  <li><strong>Q3</strong>：已發生未付金額、履保狀態與分包終止違約金試算</li>
+                  <li><strong>Q4</strong>：2026/02/06 至 09/08 每週進度回報信件原始檔（防 24.4 條）</li>
+                  <li><strong>Q5</strong>：2025/10/28 掛件收執與一、二版農許計畫書（解紀錄矛盾）</li>
+                  <li><strong>Q6</strong>：環社自評表原始檔與完整寄送對象清單（12/24 止血）</li>
+                  <li><strong>Q7</strong>：第 16.1 條簽約前團險保單與送麗升備查紀錄</li>
+                  <li><strong>Q8</strong>：原報價單 V6（張珍華）計算底稿（模組／抗風／基樁假設）</li>
+                  <li><strong>Q9</strong>：13 筆 vs 18 筆送審地號清冊與 4 案（正/左/右/四方）面積配置</li>
+                  <li><strong>Q10</strong>：76-8 私法人（32.25%）與 6 筆未使用地土地同意／養殖佐證</li>
+                </ol>
+              </div>
+
+              <!-- Right 3 Boxes: Leadsun 5, Gov 3, Both+Lawyer 2 -->
+              <div class="col-span-6 flex flex-col gap-2.5">
+                <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-300">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-black text-[#1E3A8A]">🤝 問麗升（Joyce／PM）— 5 題</span>
+                    <span class="text-[10px] font-bold text-sky-800">須書面回覆</span>
+                  </div>
+                  <ul class="space-y-0.5 text-[11px] text-slate-700 leading-snug">
+                    <li>• <strong>Q11</strong>：書面同意第二次展延（342天）並確認延誤不可歸責我方</li>
+                    <li>• <strong>Q12</strong>：書面確認模組與逆變器由麗升採購供應（改甲供）</li>
+                    <li>• <strong>Q13</strong>：4 案農許、出流管制進度與二階養殖戶契約／查核保證</li>
+                    <li>• <strong>Q14</strong>：台電 20MW 併審意見書與星崴升壓站饋線保留到期日</li>
+                    <li>• <strong>Q15</strong>：距海 &gt;2km 免升級 SUS316 及董事會核准本合約紀錄</li>
+                  </ul>
+                </div>
+
+                <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-300">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-black text-amber-900">🏛️ 問政府機關（1/08 前書面函詢）— 3 題</span>
+                    <span class="text-[10px] font-bold text-amber-900">決定生死</span>
+                  </div>
+                  <ul class="space-y-0.5 text-[11px] text-slate-700 leading-snug">
+                    <li>• <strong>Q16（環保局）</strong>：15.5 ha 拆 4 案是否觸發環評第 17 條（10ha/5ha）？</li>
+                    <li>• <strong>Q17（農業局）</strong>：不接受帆布／灌水泥下，可核可之室內養殖池型規格？</li>
+                    <li>• <strong>Q18（能源署）</strong>：屋頂型（第 28 條）依電業登記規則第 3 條是否免附環社？</li>
+                  </ul>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-100 border border-slate-300">
+                  <div class="text-xs font-black text-[#051C2C] mb-1">⚖️ 雙方對帳 1 題 ＋ 執業律師 1 題</div>
+                  <ul class="space-y-0.5 text-[11px] text-slate-700 leading-snug">
+                    <li>• <strong>Q19（北區／麗升）</strong>：已收第 1 期 790 萬與雙方歷次公文往來總對帳</li>
+                    <li>• <strong>Q20（外部律師）</strong>：第二次展延函、環社自評表補救與補充協議 11 條覆核</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>出處：20261223 綜合報告第 10 節「20 題文件查證問題清單」（可於平台首頁直接更新收件狀態與佐證）</span>
+              <span>M02 · SLIDE 10 / 12</span>
+            </div>
+          </section>
+
+          <!-- ==================== SLIDE 11: 3 OPTIONS & 40MW MATRIX SVG ==================== -->
+          <section class="slide"
+            data-section="第 10 節｜三選項決策矩陣與 40MW 前提"
+            data-archetype="版型 5：麥肯錫論法（A/B/C 三方案評比）"
+            data-pace="建議配速：45 秒（7:55–8:40）"
+            data-title="1/29 三選項策略比較：首選「選項 A 附條件接手」，若四條件缺一則轉「選項 B 縮容先做」或「選項 C 協議終止」"
+            data-conclusion="1 月 29 日我們面對三個明確選項：首選是「選項 A 附條件接手」，前提是 1/15 查清分包曝險且四大必要條件全數書面簽進補充協議；若部分地號或環評卡關，可評估「選項 B 縮小範圍先做」；只要四大條件有任何一項沒談成，就果斷執行「選項 C 協議終止結算」，守住公司止損底線。"
+            data-detail="針對會議中麗升提到「放大至 40 MW」的誘因，我們的立場很清楚：20 MW 的環評、模組歸屬、抗風價差與 2 億墊款四道死結都還沒解，絕對不能因為 40 MW 的大餅就盲目讓步；唯有 20 MW 補充協議落地、毛利率穩守 10% 以上，才具資格談 40 MW 擴充。"
+            data-transition="最後一頁，我們把從明天 12/24 到 1/29 停損日的 11 項行動時程與 David 的最終核決條件一次定案。">
+            <div class="slide-header">
+              <div class="flex items-center justify-between mb-1">
+                <span class="slide-tag">SECTION 10｜STRATEGIC OPTIONS A / B / C &amp; 40MW PRECONDITION</span>
+                <span class="text-xs font-bold text-slate-400">2027/01/29（五）最終決策框架</span>
+              </div>
+              <h2 class="action-title">1/29 三選項策略比較：首選「選項 A 附條件接手」，若四條件缺一則轉「選項 B 縮容先做」或「選項 C 協議終止」</h2>
+            </div>
+
+            <!-- SVG 06: 3 Options Comparison Matrix -->
+            <div class="flex-1 flex flex-col justify-center">
+              <svg viewBox="0 0 1180 405" class="w-full h-auto">
+                <!-- Option A -->
+                <g transform="translate(0,8)">
+                  <rect x="0" y="0" width="380" height="315" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="2.5"/>
+                  <rect x="0" y="0" width="380" height="44" rx="12" fill="#065F46"/>
+                  <text x="18" y="28" fill="#A7F3D0" font-size="14.5" font-weight="900">★ 選項 A｜附條件接手（推薦首選）</text>
+                  <text x="18" y="72" fill="#064E3B" font-size="12.5" font-weight="900">啟動門檻：</text>
+                  <text x="18" y="92" fill="#1E293B" font-size="12">• 1/15 內部前提（分包曝險）已完全算清</text>
+                  <text x="18" y="112" fill="#1E293B" font-size="12">• 1/29 前四項必要條件<tspan font-weight="900" fill="#047857">全數書面簽署</tspan></text>
+                  <text x="18" y="142" fill="#064E3B" font-size="12.5" font-weight="900">財務與商務效益：</text>
+                  <text x="18" y="162" fill="#1E293B" font-size="12">• 保留 ~14–20 MW（5.5–7.9 億）營收動能</text>
+                  <text x="18" y="182" fill="#1E293B" font-size="12">• 模組改甲供、抗風／池型差額可計價</text>
+                  <text x="18" y="202" fill="#1E293B" font-size="12">• 重估專案毛利率穩守 <tspan font-weight="900" fill="#047857">≥ 10%</tspan></text>
+                  <text x="18" y="232" fill="#064E3B" font-size="12.5" font-weight="900">風險控管：</text>
+                  <text x="18" y="252" fill="#1E293B" font-size="12">• 展延免責＋分期收款改善 2 億墊款壓力</text>
+                  <rect x="18" y="272" width="344" height="28" rx="6" fill="#064E3B"/>
+                  <text x="190" y="291" text-anchor="middle" fill="#A7F3D0" font-size="11.5" font-weight="800">對接 Joyce 推動補充協議 11 條款一次到位</text>
+                </g>
+
+                <!-- Option B -->
+                <g transform="translate(400,8)">
+                  <rect x="0" y="0" width="380" height="315" rx="12" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>
+                  <rect x="0" y="0" width="380" height="44" rx="12" fill="#92400E"/>
+                  <text x="18" y="28" fill="#FEF3C7" font-size="14.5" font-weight="900">選項 B｜縮小範圍先做（備案）</text>
+                  <text x="18" y="72" fill="#78350F" font-size="12.5" font-weight="900">適用情境：</text>
+                  <text x="18" y="92" fill="#1E293B" font-size="12">• 環保局要求總面積須壓在 5 / 10 ha 以下</text>
+                  <text x="18" y="112" fill="#1E293B" font-size="12">• 僅先挑爭議最少、無社 1／未使用地之案場</text>
+                  <text x="18" y="142" fill="#78350F" font-size="12.5" font-weight="900">必要附帶條件：</text>
+                  <text x="18" y="162" fill="#1E293B" font-size="12">• 7,400 萬剛性固定成本（外線／申設／睦鄰）</text>
+                  <text x="28" y="180" fill="#1E293B" font-size="12">須改為實支另計或等比例調升單價</text>
+                  <text x="18" y="202" fill="#1E293B" font-size="12">• 模組甲供與免責展延仍為不可讓步前提</text>
+                  <text x="18" y="232" fill="#78350F" font-size="12.5" font-weight="900">主要限制：</text>
+                  <text x="18" y="252" fill="#1E293B" font-size="12">• 經濟規模縮小，須確認星崴饋線是否仍划算</text>
+                  <rect x="18" y="272" width="344" height="28" rx="6" fill="#78350F"/>
+                  <text x="190" y="291" text-anchor="middle" fill="#FEF3C7" font-size="11.5" font-weight="800">須重跑縮容毛利試算，低於 10% 不得承接</text>
+                </g>
+
+                <!-- Option C -->
+                <g transform="translate(800,8)">
+                  <rect x="0" y="0" width="380" height="315" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+                  <rect x="0" y="0" width="380" height="44" rx="12" fill="#991B1B"/>
+                  <text x="18" y="28" fill="#FECACA" font-size="14.5" font-weight="900">🛑 選項 C｜協議終止結算（止損底線）</text>
+                  <text x="18" y="72" fill="#7F1D1D" font-size="12.5" font-weight="900">觸發條件（1/29 任一項成立）：</text>
+                  <text x="18" y="92" fill="#1E293B" font-size="12">• 麗升拒絕書面展延免責或拒絕模組甲供</text>
+                  <text x="18" y="112" fill="#1E293B" font-size="12">• 環保局認定須做環評（工期延宕 1–2 年）</text>
+                  <text x="18" y="132" fill="#1E293B" font-size="12">• 抗風／池型無法計價致毛利率低於 10%</text>
+                  <text x="18" y="162" fill="#7F1D1D" font-size="12.5" font-weight="900">退場財務清算：</text>
+                  <text x="18" y="182" fill="#1E293B" font-size="12">• 依第 23 / 25 條憑單據與麗升合意結算</text>
+                  <text x="18" y="202" fill="#1E293B" font-size="12">• 止血上限為 1/15 算清之退出淨損（目前</text>
+                  <text x="28" y="220" fill="#1E293B" font-size="12">淨墊 1,167 萬＋分包解約成本），避免擴大</text>
+                  <text x="28" y="238" fill="#DC2626" font-size="12" font-weight="800">成 2 億元以上無底洞虧損！</text>
+                  <rect x="18" y="272" width="344" height="28" rx="6" fill="#7F1D1D"/>
+                  <text x="190" y="291" text-anchor="middle" fill="#FECACA" font-size="11.5" font-weight="800">停損日 1/31（最後工作日 1/29）準時執行</text>
+                </g>
+
+                <!-- 40MW Precondition Strip -->
+                <rect x="0" y="338" width="1180" height="58" rx="10" fill="#051C2C"/>
+                <text x="20" y="362" fill="#38BDF8" font-size="13" font-weight="900">📌 關於「放大至 40 MW」之總監前提：</text>
+                <text x="265" y="362" fill="#FFFFFF" font-size="12.5" font-weight="700">現有 20 MW 案的環評、模組歸屬、抗風與池型價差、2 億墊款四道問題尚未解決前，絕不以 40 MW 承諾換取讓步；</text>
+                <text x="20" y="384" fill="#CBD5E1" font-size="12">僅於選項 A 補充協議正式簽署、且 40 MW 獨立重核環評與毛利 ≥10% 後，方納入下一階段評估。</text>
+              </svg>
+            </div>
+
+            <div class="slide-footer">
+              <span>出處：20261223 綜合報告第 11 節「三個選項比較與 40MW 前提」</span>
+              <span>M02 · SLIDE 11 / 12</span>
+            </div>
+          </section>
+
+          <!-- ==================== SLIDE 12: 11-ITEM ACTION SCHEDULE & 1/29 DECISION ==================== -->
+          <section class="slide"
+            data-section="第 11 節｜12/24→1/29 行動時程與停損核決"
+            data-archetype="版型 8：行動計畫（11 項排程＋總監簽核頁）"
+            data-pace="建議配速：60 秒（8:40–9:40，留 20 秒 Q&A）"
+            data-title="12/24 → 1/29 十一項決策行動時程（B01–B11）：即日起由 Silvia 與法務協同執行，1/29 依四項必要條件一拍定案"
+            data-conclusion="最後一頁是 2026/12/24 到 2027/01/29 的 11 項具體行動時程（B01 到 B11），已全數載入平台首頁的 Supabase 即時行動追蹤表。請 David 今日先核定三件事：第一，即刻指派法務窗口；第二，授權 12/24 停用環社自評表並於 12/28 前寄出第二次展延函；第三，確立 1/15 內部前提與 1/29 停損四條件，讓南區團隊有所依循、有底氣談判。"
+            data-detail="這 11 項行動分成四波：本週（12/24–12/28）完成合規止血、指派法務、寄二次展延函與調每週回報信；一月上旬（1/05–1/08）完成 10/28 掛件對質並函詢環保局／農業局／能源署；一月中旬（1/15）算清分包曝險與退出淨損；一月下旬（1/19–1/29）由主管對接 Joyce 談補充協議，1/29 停損日正式拍板簽或退。"
+            data-transition="簡報到此結束，歡迎立即點選左上角「← 決策追蹤平台」，在首頁同步更新 B01–B11 行動進度、20 題文件查證狀態與五道閘門裁示！">
+            <div class="slide-header">
+              <div class="flex items-center justify-between mb-1">
+                <span class="slide-tag">SECTION 11｜12/24 → 1/29 ACTION SCHEDULE &amp; EXECUTIVE SIGN-OFF</span>
+                <span class="text-xs font-bold text-emerald-700">✅ B01–B11 已同步至 Supabase 決策追蹤表</span>
+              </div>
+              <h2 class="action-title">12/24 → 1/29 十一項決策行動時程（B01–B11）：即日起由 Silvia 與法務協同執行，1/29 依四項必要條件一拍定案</h2>
+            </div>
+
+            <div class="grid grid-cols-12 gap-4 flex-1">
+              <!-- Left: 11 Actions Table -->
+              <div class="col-span-8 border border-slate-200 rounded-xl overflow-hidden bg-white">
+                <table class="w-full text-[11px] border-collapse">
+                  <thead class="bg-[#051C2C] text-white">
+                    <tr>
+                      <th class="p-2 text-left w-[10%]">代號</th>
+                      <th class="p-2 text-left w-[15%]">期限</th>
+                      <th class="p-2 text-left w-[55%]">決策行動內容與交付物</th>
+                      <th class="p-2 text-left w-[20%]">主責窗口</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    <tr class="bg-red-50/70"><td class="p-1.5 font-mono font-black text-red-700">B01</td><td class="p-1.5 font-bold text-red-700">12/24(四)</td><td class="p-1.5 font-bold">立即停用編造之環社自評表、查清寄送清單並交法務</td><td class="p-1.5">Silvia / 法務</td></tr>
+                    <tr class="bg-red-50/70"><td class="p-1.5 font-mono font-black text-red-700">B02</td><td class="p-1.5 font-bold text-red-700">12/24(四)</td><td class="p-1.5 font-bold">指派專案法務窗口（配合展延函與補充協議）</td><td class="p-1.5">David</td></tr>
+                    <tr class="bg-red-50/70"><td class="p-1.5 font-mono font-black text-red-700">B03</td><td class="p-1.5 font-bold text-red-700">12/28(一)</td><td class="p-1.5 font-bold">寄出第二次展延函（主張 2026/01/15 起 342 天不可歸責）</td><td class="p-1.5">法務 / Silvia</td></tr>
+                    <tr class="bg-red-50/50"><td class="p-1.5 font-mono font-black text-red-700">B04</td><td class="p-1.5 font-bold text-red-700">12/28(一)</td><td class="p-1.5">調出 2026/02–09 北區每週進度回報信件保全證據</td><td class="p-1.5">Wendy / Silvia</td></tr>
+                    <tr><td class="p-1.5 font-mono font-black text-amber-800">B05</td><td class="p-1.5 font-bold">01/05(二)</td><td class="p-1.5">收回北區 10/28 掛件收執、16.1 團險與 V6 底稿</td><td class="p-1.5">Wendy / Silvia</td></tr>
+                    <tr class="bg-slate-50/60"><td class="p-1.5 font-mono font-black text-amber-800">B06</td><td class="p-1.5 font-bold">01/08(五)</td><td class="p-1.5">書面函詢環保局（15.5ha 環評第 17 條認定）</td><td class="p-1.5">Silvia / 環工</td></tr>
+                    <tr><td class="p-1.5 font-mono font-black text-amber-800">B07</td><td class="p-1.5 font-bold">01/08(五)</td><td class="p-1.5">書面函詢農業局（核可池型）與能源署（屋頂免環社）</td><td class="p-1.5">Silvia / 工程</td></tr>
+                    <tr class="bg-amber-50/70"><td class="p-1.5 font-mono font-black text-red-800">B08</td><td class="p-1.5 font-bold text-red-800">01/15(五)</td><td class="p-1.5 font-black">【內部前提】備齊分包 5 文件、1,957 萬明細與退出淨損表</td><td class="p-1.5">財會 / 法務</td></tr>
+                    <tr class="bg-slate-50/60"><td class="p-1.5 font-mono font-black text-sky-900">B09</td><td class="p-1.5 font-bold">01/19(二)</td><td class="p-1.5">備妥補充協議 11 條款草案，由主管對接麗升 Joyce 談判</td><td class="p-1.5">David / 法務</td></tr>
+                    <tr><td class="p-1.5 font-mono font-black text-sky-900">B10</td><td class="p-1.5 font-bold">01/22(五)</td><td class="p-1.5">重算抗風 47.5m/s、池型與拆 4 案（~14MW）毛利率試算</td><td class="p-1.5">工程 / 財會</td></tr>
+                    <tr class="bg-emerald-50/80"><td class="p-1.5 font-mono font-black text-emerald-800">B11</td><td class="p-1.5 font-bold text-emerald-800">01/29(五)</td><td class="p-1.5 font-black">【停損核決日】四條件全達簽選項 A，缺一執行選項 C 退場</td><td class="p-1.5">David</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Right: Executive Sign-Off Card -->
+              <div class="col-span-4 bg-[#051C2C] text-white rounded-xl p-4 flex flex-col justify-between">
+                <div class="space-y-3">
+                  <div class="border-b border-white/15 pb-2">
+                    <div class="text-[11px] font-bold text-sky-400">EXECUTIVE DECISION GATE</div>
+                    <div class="text-base font-black text-white">1/29 停損核決「1 前提＋4 條件」</div>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-[11.5px]">
+                    <div class="font-black text-amber-300">🔒 內部前提（1/15 前）</div>
+                    <p class="text-slate-200 mt-0.5">查清分包 5 文件、1,957 萬預付與退出淨損總數（未清絕不簽約）。</p>
+                  </div>
+                  <div class="space-y-2 text-[11.5px] text-slate-200">
+                    <div class="font-black text-emerald-300">✅ 四項必要條件（缺一即退）：</div>
+                    <div>1. 麗升書面同意展延並確認延誤不可歸責我方。</div>
+                    <div>2. 主管機關書面認定要不要做環評（第 17 條）。</div>
+                    <div>3. 模組與逆變器由麗升採購供應（1.5–2.2 億）。</div>
+                    <div>4. 養殖池與抗風差額可計價，且重估毛利率 ≥ 10%。</div>
+                  </div>
+                </div>
+                <div class="pt-3 border-t border-white/15 space-y-2">
+                  <a href="../index.html#tracker-section" class="block text-center py-2.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-[#051C2C] font-black text-xs transition">
+                    前往決策追蹤平台同步更新 B01–B11 →
+                  </a>
+                  <div class="text-[10.5px] text-slate-400 text-center">停損日 2027-01-31（日）｜最後工作日 2027-01-29（五）</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>出處：20261223 綜合報告第 12 節「行動時程」與「1/29 停損條件」</span>
+              <span>M02 · SLIDE 12 / 12</span>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <!-- ==================== 3-PART SPEAKER NOTES DRAWER ==================== -->
+      <aside id="notesDrawer" class="notes-drawer">
+        <div class="notes-header">
+          <div>
+            <div class="text-xs font-black text-[#051C2C]">🎙 總監三段式講稿備忘錄</div>
+            <div id="notePace" class="text-[11px] font-bold text-sky-700 mt-0.5">建議配速：45 秒</div>
+          </div>
+          <button onclick="document.getElementById('btnNotes').click()" class="text-xs font-bold text-slate-500 hover:text-slate-900">✕</button>
+        </div>
+        <div class="notes-body">
+          <div class="note-block">
+            <div class="note-label">① 結論先行（金字塔頂點）</div>
+            <p id="noteConclusion" class="note-text"></p>
+          </div>
+          <div class="note-block">
+            <div class="note-label">② 證據細節（數據與條款）</div>
+            <p id="noteDetail" class="note-text"></p>
+          </div>
+          <div class="note-block">
+            <div class="note-label">③ 銜接過場（導向下一頁）</div>
+            <p id="noteTransition" class="note-text"></p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== 12-SLIDE OVERVIEW MODAL ==================== -->
+  <div id="overviewModal" class="modal-backdrop">
+    <div class="bg-white w-full max-w-5xl rounded-2xl p-5 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <h3 class="text-base font-black text-[#051C2C]">☷ M02 12/23 綜合報告簡報總覽（12 頁）</h3>
+        <button data-close-modal class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">關閉 ESC</button>
+      </div>
+      <div id="overviewGrid" class="overview-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== IN-DECK SEARCH MODAL ==================== -->
+  <div id="deckSearchModal" class="modal-backdrop">
+    <div class="bg-white w-full max-w-2xl rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center gap-3 border-b border-slate-200 pb-3 mb-3">
+        <span>🔍</span>
+        <input id="deckSearchInput" type="text" placeholder="搜尋簡報關鍵字（例：2025/02/08、342天、環評、1,957萬、禾豐、Joyce、1/29）..."
+          class="flex-1 text-sm focus:outline-none">
+        <button data-close-modal class="px-2.5 py-1 rounded bg-slate-100 text-xs font-bold text-slate-600">ESC</button>
+      </div>
+      <div id="deckSearchResults" class="max-h-[60vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== IN-DECK GOOGLE MAPS MODAL ==================== -->
+  <div id="deckMapModal" class="modal-backdrop">
+    <div class="bg-white w-full max-w-6xl rounded-2xl overflow-hidden shadow-2xl border border-slate-200 flex flex-col" style="height:82vh;">
+      <div class="bg-[#051C2C] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-black text-sky-300">🗺️ 台南七股麗升 20MW 案場 — Google 衛星混合底圖 ✕ NLSC 18 筆地號實查標示</h3>
+          <p class="text-[11px] text-slate-300">紅框：涉社1聚落緩衝(5筆)及76-12六成排水退縮 ｜ 橘框：未使用地(6筆) ｜ 藍框：養殖/蓄水池 ｜ 綠線：離海 2.55km/3.80km 實測證據</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="deckMapBtnHybrid" class="px-2.5 py-1 rounded bg-sky-500 text-[#051C2C] text-xs font-extrabold">🛰️ Google 衛星</button>
+          <button id="deckMapBtnStreet" class="px-2.5 py-1 rounded bg-white/10 text-white text-xs font-bold">🗺️ Google 街道</button>
+          <button id="deckMapBtnCadastre" class="px-2.5 py-1 rounded bg-amber-500/25 border border-amber-400/50 text-amber-200 text-xs font-bold">📐 地籍紅線：開</button>
+          <a href="https://www.google.com/maps/search/?api=1&query=23.145165,120.105165" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-xs font-extrabold">📍 Google導航 ↗</a>
+          <button data-close-modal class="px-2.5 py-1 rounded bg-white/15 hover:bg-white/25 text-xs font-extrabold text-white">關閉 ESC</button>
+        </div>
+      </div>
+      <div id="deckLeafletCanvas" class="w-full flex-1"></div>
+    </div>
+  </div>
+
+  <script src="../assets/js/auth-gate.js"></script>
+  <script src="../assets/js/deck.js"></script>
+</body>
+</html>

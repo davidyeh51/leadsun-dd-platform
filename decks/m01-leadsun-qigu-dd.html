@@ -16,31 +16,29 @@
 </head>
 <body>
 
-  <!-- ==================== 60-DAY ACCESS KEY GATE ==================== -->
+  <!-- ==================== GOOGLE ACCOUNT AUTH GATE ==================== -->
   <div id="authGateOverlay" class="fixed inset-0 z-50 bg-[#04131F] text-white flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-[#081F33] border border-sky-400/25 rounded-2xl shadow-2xl p-6 space-y-5">
       <div class="flex items-center gap-3 border-b border-white/10 pb-4">
         <div class="w-10 h-10 rounded-xl bg-sky-500 text-[#051C2C] font-black flex items-center justify-center text-sm">6692</div>
         <div>
-          <div class="text-xs font-bold text-sky-400">第 30 條保密文件・60 天強制輪替金鑰門禁</div>
-          <h1 class="text-base font-extrabold text-white">M01 移交盡職調查 10 分鐘決策簡報</h1>
+          <div class="text-xs font-bold text-sky-400">第 30 條保密文件・Google 帳號權限門禁</div>
+          <h1 class="text-base font-extrabold text-white">M01 移交盡職調查 10 分鐘決策簡報（初版基準）</h1>
         </div>
       </div>
       <p class="text-xs text-slate-300 leading-relaxed">
-        本簡報含台南七股麗升 20MW 統包案（12400050）合約條款、底價結構與法務攻防策略，請輸入有效之 <strong>60 天存取金鑰</strong> 解鎖檢視。
+        本簡報含台南七股麗升 20MW 統包案（12400050）合約條款、18 筆地號實查與底價結構，請使用授權 <strong>Google 帳號</strong> 登入檢視（註：簽約日與期限六大勘誤請搭配 M02 12/23 綜合報告）。
       </p>
-      <div id="gateCheckingHint" class="hidden text-xs text-sky-300 font-semibold">正在驗證通行憑證…</div>
-      <form id="gateUnlockForm" class="space-y-3">
-        <input id="gateAccessKeyInput" type="password" autocomplete="off" required placeholder="請輸入存取金鑰（例：LSDD-XXXX-XXXX）"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-[#04131F] border border-slate-600 focus:border-sky-400 focus:outline-none text-sm font-mono tracking-wider text-white">
-        <div id="gateErrorMsg" class="hidden p-2.5 rounded-lg bg-red-950/80 border border-red-500/50 text-xs text-red-200 font-semibold"></div>
-        <button id="gateSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-[#051C2C] font-extrabold text-sm transition">
-          驗證金鑰並進入簡報 →
-        </button>
-      </form>
+      <div id="gateCheckingHint" class="hidden text-xs text-sky-300 font-semibold">⏳ 正在驗證 Google 帳號與權限狀態…</div>
+      <div id="gateErrorMsg" class="hidden p-2.5 rounded-lg bg-red-950/80 border border-red-500/50 text-xs text-red-200 font-semibold"></div>
+      <button id="btnGoogleSignIn" type="button"
+        class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-[#051C2C] font-black text-sm flex items-center justify-center gap-2.5 shadow-lg transition">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        <span>使用 Google 帳號登入檢視簡報</span>
+      </button>
       <div class="pt-2 border-t border-white/10 flex justify-between text-[11px] text-slate-400">
-        <span>金鑰自簽發起 60 天強制輪替</span>
-        <a href="../index.html" class="text-sky-400 hover:underline font-bold">← 返回追蹤平台首頁</a>
+        <span>管理者：David ｜ 其他成員：一般使用者</span>
+        <a href="../index.html" class="text-sky-400 hover:underline font-bold">← 返回決策追蹤平台</a>
       </div>
     </div>
   </div>
@@ -63,8 +61,8 @@
         <button id="btnNotes" class="deck-btn" title="三段式講稿 (N)">🎙 講稿</button>
         <button id="btnPrint" class="deck-btn hidden sm:inline-flex" title="列印 / 匯出 PDF">🖨 PDF</button>
         <button id="btnFullscreen" class="deck-btn hidden sm:inline-flex" title="全螢幕">⛶</button>
-        <button id="openRotateKeyModalBtn" class="deck-btn" title="檢視或更換 60 天金鑰"><span id="navKeyCountdown">🔑 60天金鑰</span></button>
-        <button id="btnLockLogout" class="deck-btn" title="鎖定登出">🔒</button>
+        <span id="navRoleBadge" class="hidden lg:inline-flex px-2 py-1 rounded bg-white/10 text-amber-200 text-[11px] font-bold">Google 登入</span>
+        <button id="btnLockLogout" class="deck-btn" title="登出 Google 帳號">🔒 登出</button>
       </div>
     </header>
     <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>

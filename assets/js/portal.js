@@ -10,6 +10,7 @@
   let meetingsList = [];
   let gatesMap = {};
   let actionsList = [];
+  let questionsList = [];
   let notesList = [];
   let activeStageFilter = 'all';
 
@@ -50,7 +51,7 @@
     bindPortalEvents();
 
     if (auth.permissions.is_admin) {
-      loadAdminKeyConsole();
+      loadAdminUserConsole();
     }
   }
 
@@ -61,9 +62,10 @@
     if (!sb) return;
 
     try {
-      const [gRes, aRes, nRes, mRes] = await Promise.all([
+      const [gRes, aRes, qRes, nRes, mRes] = await Promise.all([
         sb.from('ls_dd_gates').select('*').eq('project_slug', PROJECT_SLUG),
         sb.from('ls_dd_actions').select('*').eq('project_slug', PROJECT_SLUG).order('sort_order', { ascending: true }),
+        sb.from('ls_dd_questions').select('*').eq('project_slug', PROJECT_SLUG).order('q_no', { ascending: true }),
         sb.from('ls_dd_notes').select('*').eq('project_slug', PROJECT_SLUG).order('created_at', { ascending: false }),
         sb.from('ls_dd_meetings').select('*').order('sort_order', { ascending: true }),
       ]);
@@ -75,6 +77,9 @@
       if (!aRes.error && aRes.data) {
         actionsList = aRes.data;
       }
+      if (!qRes.error && qRes.data) {
+        questionsList = qRes.data;
+      }
       if (!nRes.error && nRes.data) {
         notesList = nRes.data;
       }
@@ -83,7 +88,8 @@
       }
 
       if (syncBadge) {
-        syncBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Supabase RLS 即時同步已連線（${esc(auth.keyLabel)}）</span>`;
+        const roleTag = auth.permissions.is_admin ? '管理者' : '使用者';
+        syncBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Supabase RLS 即時同步（${esc(auth.keyLabel)} · ${roleTag}）</span>`;
       }
     } catch (err) {
       console.warn('Supabase sync fallback:', err);
@@ -92,6 +98,7 @@
     renderMeetings(activeStageFilter);
     renderGates();
     renderActions();
+    renderQuestions();
     renderNotes();
   }
 
@@ -166,21 +173,25 @@
   }
 
   function renderQuickSlides() {
-    const el = document.getElementById('m01QuickSlides');
-    if (!el) return;
-    const slides = staticSearchIndex.filter((s) => s.type === 'slide' && s.meetingId === 'M01');
-    el.innerHTML = slides
-      .map(
-        (s) => `
-      <a href="${esc(s.url)}" class="group p-2.5 rounded-xl border border-slate-200 hover:border-electric hover:bg-sky-50/70 transition flex flex-col gap-1">
-        <div class="flex items-center justify-between">
-          <span class="text-[10px] font-black text-royal">第 ${String(s.slideNo).padStart(2, '0')} 頁</span>
-          <span class="text-[10px] text-slate-400 truncate max-w-[115px]">${esc(s.section)}</span>
-        </div>
-        <div class="text-xs font-bold text-navy group-hover:text-royal line-clamp-2 leading-snug">${esc(s.title)}</div>
-      </a>`
-      )
-      .join('');
+    const renderList = (containerId, meetingId) => {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const slides = staticSearchIndex.filter((s) => s.type === 'slide' && s.meetingId === meetingId);
+      el.innerHTML = slides
+        .map(
+          (s) => `
+        <a href="${esc(s.url)}" class="group p-2.5 rounded-xl border border-slate-200 hover:border-electric hover:bg-sky-50/70 transition flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-black text-royal">第 ${String(s.slideNo).padStart(2, '0')} 頁</span>
+            <span class="text-[10px] text-slate-400 truncate max-w-[115px]">${esc(s.section)}</span>
+          </div>
+          <div class="text-xs font-bold text-navy group-hover:text-royal line-clamp-2 leading-snug">${esc(s.title)}</div>
+        </a>`
+        )
+        .join('');
+    };
+    renderList('m02QuickSlides', 'M02');
+    renderList('m01QuickSlides', 'M01');
   }
 
   // ==================== 2. GLOBAL INSTANT KEYWORD SEARCH ====================
@@ -209,8 +220,20 @@
       url: `#note-card-${n.id}`,
     }));
 
+    const dynamicQuestions = questionsList.map((q) => ({
+      type: 'question',
+      meetingId: `Q${q.q_no}`,
+      slideNo: 10,
+      section: `20 題文件查證 · 問${q.ask_target}`,
+      archetype: `${q.status}`,
+      title: `[Q${q.q_no}] ${q.question}`,
+      snippet: `必附佐證：${q.required_evidence}｜進度回覆：${q.reply_note || '尚無'}`,
+      keywords: [`Q${q.q_no}`, q.ask_target, q.status, '20題', '文件查證'],
+      url: `#question-row-${q.q_no}`,
+    }));
+
     const dynamicMeetings = meetingsList
-      .filter((m) => m.id !== 'M01')
+      .filter((m) => m.id !== 'M01' && m.id !== 'M02')
       .map((m) => ({
         type: 'meeting',
         meetingId: m.id,
@@ -223,7 +246,7 @@
         url: m.deck_url || '#meetings-section',
       }));
 
-    return [...staticSearchIndex, ...dynamicActions, ...dynamicNotes, ...dynamicMeetings];
+    return [...staticSearchIndex, ...dynamicActions, ...dynamicQuestions, ...dynamicNotes, ...dynamicMeetings];
   }
 
   function highlightTokens(str, tokens) {
@@ -271,6 +294,7 @@
       parcel: 'bg-emerald-100 text-emerald-800',
       map: 'bg-emerald-100 text-emerald-800',
       action: 'bg-amber-100 text-amber-900',
+      question: 'bg-orange-100 text-orange-900',
       note: 'bg-purple-100 text-purple-900',
       meeting: 'bg-slate-200 text-navy',
     };
@@ -285,6 +309,8 @@
             ? `🗺️ Google 地圖定位`
             : h.type === 'action'
             ? `✅ ${esc(h.meetingId)} 行動方案`
+            : h.type === 'question'
+            ? `📋 ${esc(h.meetingId)} 文件查證`
             : h.type === 'note'
             ? `📝 稽核日誌`
             : `📂 會議簡報`;
@@ -329,6 +355,16 @@
               el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
           }, 250);
+        } else if (url.startsWith('#question-row-')) {
+          switchTrackerTab('questions');
+          document.getElementById('tracker-section')?.scrollIntoView({ behavior: 'smooth' });
+          setTimeout(() => {
+            const el = document.querySelector(url);
+            if (el) {
+              el.classList.add('ring-2', 'ring-amber-500');
+              el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }, 250);
         } else if (url.startsWith('#note-card-')) {
           switchTrackerTab('notes');
           document.getElementById('tracker-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -349,12 +385,12 @@
       t.classList.toggle('text-navy', active);
       t.classList.toggle('font-black', active);
       t.classList.toggle('border-transparent', !active);
-      t.classList.toggle('text-slate-500', !active && t.dataset.tab !== 'keys');
+      t.classList.toggle('text-slate-500', !active && t.dataset.tab !== 'users');
     });
     document.querySelectorAll('.tracker-panel').forEach((p) => p.classList.add('hidden'));
     document.getElementById(`panel-${tabId}`)?.classList.remove('hidden');
-    if (tabId === 'keys' && auth.permissions.is_admin) {
-      loadAdminKeyConsole();
+    if (tabId === 'users' && auth.permissions.is_admin) {
+      loadAdminUserConsole();
     }
   }
 
@@ -378,7 +414,7 @@
           cut_off_verdict: '',
           evidence_note: '',
         };
-        const canEdit = auth.permissions.can_edit;
+        const canEdit = auth.permissions.is_admin;
         return `
         <div class="rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 ${stColors[rec.status] || stColors.conditional}">
           <div class="space-y-2">
@@ -455,7 +491,7 @@
     document.getElementById('actionProgressLabel').textContent = `${pct}%（已完成 ${doneCount} / ${actionsList.length} 項）`;
     document.getElementById('actionProgressBar').style.width = `${pct}%`;
     document.getElementById('p0AlertSummary').textContent =
-      `🚨 P0 第 1 週緊急止血進度：已完成 ${p0Done} / ${p0All.length} 項（2027/01/08 紅線倒數 43 天）`;
+      `🚨 P0 緊急止血進度：已完成 ${p0Done} / ${p0All.length} 項（12/28 第二次展延函 ➔ 1/15 分包曝險 ➔ 1/29 停損日）`;
 
     const priFilter = document.getElementById('filterActionPriority')?.value || 'all';
     const stFilter = document.getElementById('filterActionStatus')?.value || 'all';
@@ -512,7 +548,7 @@
               </select>
               <input type="text" data-act-assignee="${esc(a.action_key)}" ${canEdit ? '' : 'disabled'} value="${esc(a.assignee || '')}" placeholder="負責人" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
               <input type="date" data-act-due="${esc(a.action_key)}" ${canEdit ? '' : 'disabled'} value="${esc(a.due_date || '')}" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
-              ${a.slide_no ? `<a href="decks/m01-leadsun-qigu-dd.html#slide-${a.slide_no}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-navy hover:text-white text-slate-700 text-[11px] font-extrabold transition">第 ${a.slide_no} 頁</a>` : ''}
+              ${a.slide_no ? `<a href="decks/${a.action_key.startsWith('B') ? 'm02-20261223-handover-dd.html' : 'm01-leadsun-qigu-dd.html'}#slide-${a.slide_no}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-navy hover:text-white text-slate-700 text-[11px] font-extrabold transition">${a.action_key.startsWith('B') ? 'M02' : 'M01'} 第 ${a.slide_no} 頁</a>` : ''}
             </div>
           </div>
 
@@ -621,7 +657,7 @@
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="px-2 py-0.5 rounded text-[10px] font-black ${sevBadge[n.severity] || sevBadge.high}">${sevText[n.severity] || '風險'}</span>
             <span class="px-2 py-0.5 rounded bg-navy text-sky-300 text-[10px] font-bold">${esc(n.category)}</span>
-            ${n.slide_no ? `<a href="decks/m01-leadsun-qigu-dd.html#slide-${n.slide_no}" class="text-[11px] font-extrabold text-royal hover:underline">關聯第 ${n.slide_no} 頁</a>` : ''}
+            ${n.slide_no ? `<a href="decks/${n.meeting_id === 'M02' ? 'm02-20261223-handover-dd.html' : 'm01-leadsun-qigu-dd.html'}#slide-${n.slide_no}" class="text-[11px] font-extrabold text-royal hover:underline">關聯 ${esc(n.meeting_id || 'M01')} 第 ${n.slide_no} 頁</a>` : ''}
             <span class="text-[11px] text-slate-400">${esc(n.author_label)} · ${auth.twDate(n.created_at)}</span>
           </div>
           ${auth.permissions.can_edit ? `<button data-del-note="${esc(n.id)}" class="text-[11px] text-slate-400 hover:text-red-600 font-bold">刪除</button>` : ''}
@@ -646,115 +682,197 @@
     });
   }
 
-  // ==================== 4. 60-DAY KEY ADMIN CONSOLE ====================
-  async function loadAdminKeyConsole() {
+  // ==================== 3B. 20-ITEM DOCUMENT VERIFICATION TRACKER ====================
+  function renderQuestions() {
+    const container = document.getElementById('questionsContainer');
+    const chip = document.getElementById('questionsCountChip');
+    const summary = document.getElementById('questionsProgressSummary');
+    if (!container) return;
+
+    const total = questionsList.length;
+    const received = questionsList.filter((q) => q.status === '已收件').length;
+    const missing = questionsList.filter((q) => q.status === '確認缺件').length;
+    if (chip) chip.textContent = `${received}/${total}`;
+    if (summary) {
+      summary.textContent = `已收件 ${received} / ${total} 題｜確認缺件 ${missing} 題｜待詢問／已函索 ${total - received - missing} 題（原則：不接受口頭說明）`;
+    }
+
+    const targetFilter = document.getElementById('filterQuestionTarget')?.value || 'all';
+    const stFilter = document.getElementById('filterQuestionStatus')?.value || 'all';
+
+    const visible = questionsList.filter((q) => {
+      if (targetFilter === '北區' && q.ask_target !== '北區') return false;
+      if (targetFilter === '麗升' && q.ask_target !== '麗升') return false;
+      if (targetFilter === '機關' && !['環保局', '農業局', '能源署'].includes(q.ask_target)) return false;
+      if (targetFilter === '其他' && !['北區/麗升', '律師'].includes(q.ask_target)) return false;
+      if (stFilter !== 'all' && q.status !== stFilter) return false;
+      return true;
+    });
+
+    if (!visible.length) {
+      container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 border border-dashed rounded-xl">目前篩選條件下無符合題目。</div>';
+      return;
+    }
+
+    const stStyle = {
+      '待詢問': 'border-slate-200 bg-white',
+      '已函索': 'border-sky-300 bg-sky-50/40',
+      '已收件': 'border-emerald-300 bg-emerald-50/50',
+      '確認缺件': 'border-red-300 bg-red-50/50',
+    };
+
+    container.innerHTML = visible
+      .map(
+        (q) => `
+      <div id="question-row-${q.q_no}" class="rounded-xl border ${stStyle[q.status] || stStyle['待詢問']} p-3.5 space-y-2 transition">
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-2.5">
+          <div class="space-y-1 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-navy text-sky-300 font-mono text-[11px] font-black">Q${String(q.q_no).padStart(2, '0')}</span>
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-extrabold">問：${esc(q.ask_target)}</span>
+              <span class="text-[11px] text-slate-500 font-semibold">📎 必附文件：${esc(q.required_evidence)}</span>
+            </div>
+            <div class="text-xs sm:text-sm font-black text-navy leading-snug">${esc(q.question)}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <select data-q-status="${q.q_no}" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white">
+              <option value="待詢問" ${q.status === '待詢問' ? 'selected' : ''}>⏳ 待詢問</option>
+              <option value="已函索" ${q.status === '已函索' ? 'selected' : ''}>📤 已函索</option>
+              <option value="已收件" ${q.status === '已收件' ? 'selected' : ''}>✅ 已收件</option>
+              <option value="確認缺件" ${q.status === '確認缺件' ? 'selected' : ''}>🚨 確認缺件</option>
+            </select>
+            <button data-q-save="${q.q_no}" class="px-3 py-1.5 rounded-lg bg-navy hover:bg-royal text-white text-xs font-extrabold">儲存</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="text" data-q-reply="${q.q_no}" value="${esc(q.reply_note || '')}"
+            placeholder="填寫收件日期、公文字號、回覆摘要或雲端檔名（按 Enter 同步至 Supabase）..."
+            class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+          ${q.updated_by_label ? `<span class="text-[10.5px] text-slate-400 shrink-0 hidden sm:inline">更新：${esc(q.updated_by_label)}</span>` : ''}
+        </div>
+      </div>`
+      )
+      .join('');
+
+    async function saveQuestion(qNo) {
+      const target = questionsList.find((x) => x.q_no === qNo);
+      if (!target) return;
+      const status = container.querySelector(`[data-q-status="${qNo}"]`).value;
+      const reply_note = container.querySelector(`[data-q-reply="${qNo}"]`).value.trim();
+      const patch = {
+        status,
+        reply_note,
+        updated_by_label: auth.keyLabel,
+        updated_at: new Date().toISOString(),
+      };
+      const { error } = await auth.sb
+        .from('ls_dd_questions')
+        .update(patch)
+        .eq('project_slug', PROJECT_SLUG)
+        .eq('q_no', qNo);
+      if (error) {
+        auth.showToast('查證更新失敗：' + error.message, true);
+      } else {
+        Object.assign(target, patch);
+        renderQuestions();
+        auth.showToast(`已同步更新文件查證 Q${String(qNo).padStart(2, '0')}（${status}）`);
+      }
+    }
+
+    container.querySelectorAll('[data-q-status]').forEach((sel) => {
+      sel.addEventListener('change', () => saveQuestion(Number(sel.dataset.qStatus)));
+    });
+    container.querySelectorAll('[data-q-save]').forEach((btn) => {
+      btn.addEventListener('click', () => saveQuestion(Number(btn.dataset.qSave)));
+    });
+    container.querySelectorAll('[data-q-reply]').forEach((inp) => {
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          saveQuestion(Number(inp.dataset.qReply));
+        }
+      });
+    });
+  }
+
+  // ==================== 4. GOOGLE ACCOUNT & ROLE ADMIN CONSOLE ====================
+  async function loadAdminUserConsole() {
     if (!auth.permissions.is_admin) return;
-    const keysTbody = document.getElementById('admKeysTbody');
+    const usersTbody = document.getElementById('admUsersTbody');
     const logsTbody = document.getElementById('admAuditLogsTbody');
-    if (keysTbody) keysTbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400">載入 60 天金鑰清冊中…</td></tr>';
+    if (usersTbody) usersTbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">載入 Google 帳號清冊中…</td></tr>';
 
     try {
-      const res = await auth.apiCall({ action: 'admin_overview' });
-      const keys = res.keys || [];
-      const logs = res.audit_logs || [];
+      const [uRes, lRes] = await Promise.all([
+        auth.sb.from('ls_dd_users').select('*').order('role', { ascending: true }).order('last_login_at', { ascending: false }),
+        auth.sb.from('ls_dd_audit_logs').select('*').order('created_at', { ascending: false }).limit(40),
+      ]);
+      if (uRes.error) throw uRes.error;
+      const users = uRes.data || [];
+      const logs = lRes.data || [];
 
-      if (keysTbody) {
-        keysTbody.innerHTML = keys
-          .map((k) => {
-            const remDays = k.expires_at ? Math.ceil((Date.parse(k.expires_at) - Date.now()) / 86400000) : 60;
-            const expBadge =
-              remDays <= 0
-                ? `<span class="text-red-600 font-black">${esc(auth.twDate(k.expires_at))}（已過期）</span>`
-                : remDays <= 14
-                ? `<span class="text-amber-700 font-black">${esc(auth.twDate(k.expires_at))}（剩 ${remDays} 天）</span>`
-                : `<span class="text-slate-700 font-semibold">${esc(auth.twDate(k.expires_at))}（剩 ${remDays} 天）</span>`;
+      if (usersTbody) {
+        const protectedAdmins = ['davidyeh51@gmail.com', 'davidyeh@acmepointes.com'];
+        usersTbody.innerHTML = users
+          .map((u) => {
+            const isSelf = u.email.toLowerCase() === (auth.email || '').toLowerCase();
+            const isProtected = protectedAdmins.includes(u.email.toLowerCase());
+            const roleBadge =
+              u.role === 'admin'
+                ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-black">👑 管理者 (ADMIN)</span>'
+                : '<span class="px-2 py-0.5 rounded bg-sky-100 text-royal font-extrabold">👤 使用者 (USER)</span>';
+            const stBadge = u.enabled
+              ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">啟用中</span>'
+              : '<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold">已停用</span>';
 
-            const stPill = !k.enabled
-              ? '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-500 font-bold">已停用/舊鑰</span>'
-              : remDays <= 0
-              ? '<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold">60天到期鎖定</span>'
-              : '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">有效啟用中</span>';
-
-            return `<tr class="${k.is_current ? 'bg-sky-50/70' : ''}">
+            return `<tr class="${isSelf ? 'bg-sky-50/70' : ''}">
               <td class="p-2.5">
-                <div class="font-extrabold text-navy">${esc(k.label)} ${k.is_current ? '<span class="px-1.5 py-0.5 rounded bg-navy text-sky-300 text-[10px]">目前登入</span>' : ''}</div>
-                <div class="text-[10.5px] text-slate-400">${esc(k.department || '')}</div>
+                <div class="font-extrabold text-navy">${esc(u.display_name || u.email.split('@')[0])} ${isSelf ? '<span class="px-1.5 py-0.5 rounded bg-navy text-sky-300 text-[10px]">目前登入</span>' : ''}</div>
+                <div class="text-[11px] font-mono text-slate-500">${esc(u.email)}</div>
               </td>
-              <td class="p-2.5 font-mono font-bold text-slate-700">${esc(k.key_hint)}</td>
-              <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 font-extrabold text-navy uppercase">${esc(k.scope)}</span></td>
-              <td class="p-2.5">${expBadge}</td>
-              <td class="p-2.5 text-[11px] text-slate-600">${k.usage_count || 0} 次 · ${k.last_used_at ? esc(auth.twFull(k.last_used_at)) : '尚未登入'}</td>
-              <td class="p-2.5">${stPill}</td>
+              <td class="p-2.5">${roleBadge}</td>
+              <td class="p-2.5 text-[11px] text-slate-600">${u.last_login_at ? esc(auth.twFull(u.last_login_at)) : '尚未登入（預先建立）'}</td>
+              <td class="p-2.5">${stBadge}</td>
               <td class="p-2.5 space-x-1.5 whitespace-nowrap">
                 ${
-                  k.enabled
-                    ? `<button data-adm-rot="${esc(k.id)}" data-adm-lbl="${esc(k.label)}" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold">換發60天新鑰</button>`
-                    : ''
-                }
-                ${
-                  !k.is_current
-                    ? `<button data-adm-toggle="${esc(k.id)}" data-adm-en="${!k.enabled}" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">${k.enabled ? '停用' : '啟用'}</button>
-                       <button data-adm-del="${esc(k.id)}" class="px-2 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 font-bold">刪除</button>`
-                    : ''
+                  isProtected
+                    ? '<span class="text-[11px] text-slate-400 font-bold">系統主管理者（受保護）</span>'
+                    : `<button data-usr-role="${esc(u.email)}" data-next-role="${u.role === 'admin' ? 'user' : 'admin'}" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold">${u.role === 'admin' ? '降為使用者' : '升為管理者'}</button>
+                       <button data-usr-toggle="${esc(u.email)}" data-next-en="${!u.enabled}" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">${u.enabled ? '停用' : '啟用'}</button>`
                 }
               </td>
             </tr>`;
           })
           .join('');
 
-        keysTbody.querySelectorAll('[data-adm-rot]').forEach((btn) => {
+        usersTbody.querySelectorAll('[data-usr-role]').forEach((btn) => {
           btn.addEventListener('click', async () => {
-            const id = btn.dataset.admRot;
-            const lbl = btn.dataset.admLbl;
-            if (!confirm(`確定要換發「${lbl}」的新 60 天金鑰嗎？舊金鑰將立即失效！`)) return;
-            try {
-              const r = await auth.apiCall({ action: 'admin_rotate_key', id });
-              if (r.self_rotated && r.gate_token) {
-                auth.setGateToken(r.gate_token);
-                auth.rotation = r.rotation;
-                auth.updateRotationUI();
-              }
-              const box = document.getElementById('admKeyReceipt');
-              if (box) {
-                box.innerHTML = `
-                  <div class="font-black">✅ 已成功換發 60 天新金鑰（僅顯示一次，請立即複製交付）：</div>
-                  <div class="p-2 bg-white border border-emerald-400 rounded font-mono text-sm font-black select-all">${esc(r.plaintext_key)}</div>
-                  <div>對象：${esc(r.key.label)} · 新到期日：${esc(auth.twDate(r.key.expires_at))}</div>
-                `;
-                box.classList.remove('hidden');
-              }
-              loadAdminKeyConsole();
-            } catch (e) {
-              auth.showToast(e.message, true);
+            const email = btn.dataset.usrRole;
+            const nextRole = btn.dataset.nextRole;
+            const { error } = await auth.sb
+              .from('ls_dd_users')
+              .update({ role: nextRole, updated_at: new Date().toISOString() })
+              .eq('email', email);
+            if (error) auth.showToast('更新角色失敗：' + error.message, true);
+            else {
+              auth.showToast(`已將 ${email} 權限調整為 ${nextRole === 'admin' ? '管理者' : '一般使用者'}`);
+              loadAdminUserConsole();
             }
           });
         });
 
-        keysTbody.querySelectorAll('[data-adm-toggle]').forEach((btn) => {
+        usersTbody.querySelectorAll('[data-usr-toggle]').forEach((btn) => {
           btn.addEventListener('click', async () => {
-            try {
-              await auth.apiCall({
-                action: 'update_access_key',
-                id: btn.dataset.admToggle,
-                enabled: btn.dataset.admEn === 'true',
-              });
-              loadAdminKeyConsole();
-              auth.showToast('金鑰狀態已更新');
-            } catch (e) {
-              auth.showToast(e.message, true);
-            }
-          });
-        });
-
-        keysTbody.querySelectorAll('[data-adm-del]').forEach((btn) => {
-          btn.addEventListener('click', async () => {
-            if (!confirm('確定要永久刪除此金鑰紀錄嗎？')) return;
-            try {
-              await auth.apiCall({ action: 'delete_access_key', id: btn.dataset.admDel });
-              loadAdminKeyConsole();
-              auth.showToast('已刪除金鑰');
-            } catch (e) {
-              auth.showToast(e.message, true);
+            const email = btn.dataset.usrToggle;
+            const nextEn = btn.dataset.nextEn === 'true';
+            const { error } = await auth.sb
+              .from('ls_dd_users')
+              .update({ enabled: nextEn, updated_at: new Date().toISOString() })
+              .eq('email', email);
+            if (error) auth.showToast('更新狀態失敗：' + error.message, true);
+            else {
+              auth.showToast(`已${nextEn ? '啟用' : '停用'} ${email}`);
+              loadAdminUserConsole();
             }
           });
         });
@@ -773,10 +891,9 @@
           .join('');
       }
     } catch (err) {
-      if (keysTbody) keysTbody.innerHTML = `<tr><td colspan="7" class="p-4 text-red-600 font-bold">載入失敗：${esc(err.message)}</td></tr>`;
+      if (usersTbody) usersTbody.innerHTML = `<tr><td colspan="5" class="p-4 text-red-600 font-bold">載入失敗：${esc(err.message)}</td></tr>`;
     }
   }
-  window.__refreshAdminKeyConsole = loadAdminKeyConsole;
 
   // ==================== 5. 10-20MW FINANCIAL SIMULATOR ====================
   function runSimulator() {
@@ -1253,41 +1370,47 @@
       }
     });
 
-    // Issue new 60-day key form
-    document.getElementById('issueKeyForm')?.addEventListener('submit', async (e) => {
+    // Question filters & CSV export
+    document.getElementById('filterQuestionTarget')?.addEventListener('change', renderQuestions);
+    document.getElementById('filterQuestionStatus')?.addEventListener('change', renderQuestions);
+    document.getElementById('btnExportQuestionsCsv')?.addEventListener('click', () => {
+      const headers = ['題號', '詢問對象', '查證問題', '必附文件佐證', '狀態', '回覆與收件備註'];
+      const lines = [headers.join(',')];
+      questionsList.forEach((q) => {
+        const cols = [`Q${q.q_no}`, q.ask_target, q.question, q.required_evidence, q.status, q.reply_note || '']
+          .map((v) => `"${String(v).replace(/"/g, '""')}"`);
+        lines.push(cols.join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `麗升七股_20題文件查證清單_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+    });
+
+    // Upsert Google user role form (Admin only)
+    document.getElementById('upsertUserForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const btn = document.getElementById('admIssueBtn');
-      const box = document.getElementById('admKeyReceipt');
+      const btn = document.getElementById('admUserSubmitBtn');
       btn.disabled = true;
       try {
-        const res = await auth.apiCall({
-          action: 'create_access_key',
-          label: document.getElementById('admKeyLabel').value.trim(),
-          department: document.getElementById('admKeyDept').value.trim(),
-          scope: document.getElementById('admKeyScope').value,
-          expires_days: Number(document.getElementById('admKeyDays').value || 60),
-          raw_key: document.getElementById('admKeyCustom').value.trim(),
-        });
-        if (box) {
-          box.innerHTML = `
-            <div class="font-black">✅ 已簽發新 60 天存取金鑰（僅顯示一次，請立即複製交付）：</div>
-            <div class="p-2 bg-white border border-emerald-500 rounded font-mono text-sm font-black select-all">${esc(res.plaintext_key)}</div>
-            <div>標籤：${esc(res.key.label)}（${esc(res.key.scope.toUpperCase())}） · 60 天到期日：${esc(auth.twDate(res.key.expires_at))}</div>
-          `;
-          box.classList.remove('hidden');
-        }
+        const email = document.getElementById('admUserEmail').value.trim().toLowerCase();
+        const display_name = document.getElementById('admUserName').value.trim() || email.split('@')[0];
+        const role = document.getElementById('admUserRole').value;
+        const { error } = await auth.sb
+          .from('ls_dd_users')
+          .upsert({ email, display_name, role, enabled: true, updated_at: new Date().toISOString() }, { onConflict: 'email' });
+        if (error) throw error;
         e.target.reset();
-        document.getElementById('admKeyDept').value = '複合光伏事業部';
-        document.getElementById('admKeyDays').value = '60';
-        loadAdminKeyConsole();
-        auth.showToast('已成功簽發新 60 天金鑰！');
+        loadAdminUserConsole();
+        auth.showToast(`已設定 ${email} 為${role === 'admin' ? '管理者' : '一般使用者'}！`);
       } catch (err) {
-        auth.showToast(err.message, true);
+        auth.showToast('儲存失敗：' + err.message, true);
       } finally {
         btn.disabled = false;
       }
     });
-    document.getElementById('btnRefreshAdminKeys')?.addEventListener('click', loadAdminKeyConsole);
+    document.getElementById('btnRefreshAdminUsers')?.addEventListener('click', loadAdminUserConsole);
 
     // Add Meeting Modal
     const mtgModal = document.getElementById('addMeetingModal');
@@ -1382,7 +1505,6 @@
         modalInput?.focus();
       } else if (e.key === 'Escape') {
         closeSearch();
-        auth.closeRotateModal();
         mtgModal?.classList.add('hidden');
       }
     });
